@@ -62,9 +62,9 @@
   </script>
   
   <!-- Pedagogical Guardrails, Presets & Browser Tracer Fallback -->
-  <script src="js/guardrails.js"></script>
-  <script src="js/presets.js"></script>
-  <script src="js/browser_tracer.js"></script>
+  <script src="js/guardrails.js?v=2"></script>
+  <script src="js/presets.js?v=2"></script>
+  <script src="js/browser_tracer.js?v=2"></script>
   <link rel="stylesheet" href="vendor/codemirror/lib/codemirror.css">
   <script src="vendor/codemirror/lib/codemirror.js"></script>
   <script src="vendor/codemirror/addon/search/searchcursor.js"></script>
@@ -819,6 +819,18 @@
       position: relative;
       overflow: hidden;
       background: var(--bg-surface);
+    }
+
+    .code-editor-textarea {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 12px 14px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font: 12.5px/21px 'JetBrains Mono', monospace;
     }
 
     .code-editor-wrapper .CodeMirror {
@@ -4297,7 +4309,7 @@
 
       if (!prevStep || stepPosition === 0) {
         const preset = window.PtrScopePresets?.getById(currentPresetId);
-        const desc = preset ? (preset.description[currentLang] || preset.description.en) : "";
+        const desc = preset?.description?.[currentLang] || preset?.description?.en || "";
         if (desc) {
           text.innerHTML = isEs
             ? `${escapeHtml(desc)} Pulsa <strong>Siguiente (→)</strong> o <strong>Play (P)</strong>.`
@@ -5170,13 +5182,15 @@
 
     // [REGION: JS_INIT]
     // INICIAR: El idioma, tema y la notación son 100% inmunes a la URL y al historial
-    // 1. Aplicar idioma, tema y notación persistentes
+    // 1. Inicializar CodeMirror primero para garantizar que nunca quede un textarea plano
+    initCodeEditor();
+
+    // 2. Aplicar idioma, tema y notación persistentes
     setLang(getStoredLang());
     setTheme(getStoredTheme());
     setAddrMode(getStoredAddrMode());
 
-    // 2. Inicializar CodeMirror y cargar preset por defecto al instante
-    initCodeEditor();
+    // 3. Cargar preset por defecto al instante
     populateExamplesMenu();
     loadPreset("singly-leak", true);
 
