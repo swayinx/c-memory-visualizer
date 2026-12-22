@@ -124,7 +124,7 @@ async function main() {
     const sanity = await client.eval(`({
       title: document.title,
       steps: EXECUTION_STEPS.length,
-      preset: document.getElementById("preset-select")?.value,
+      preset: typeof currentPresetId !== "undefined" ? currentPresetId : null,
       hasCodeMirror: Boolean(codeMirrorEditor),
       lang: currentLang,
       theme: document.documentElement.getAttribute("data-theme")
@@ -135,13 +135,16 @@ async function main() {
     }
 
     // 1. Hero screenshot — Tokyo Night, Singly Linked List mid-execution (two nodes + headRef arrow)
-    await client.eval(`
+    await client.eval(`(() => {
+      try { localStorage.setItem("ptrscope_seen_guide", "1"); } catch (e) {}
+      const ob = document.getElementById("onboarding-bar");
+      if (ob) ob.hidden = true;
       setLang("en");
       setTheme("tokyo-night");
       loadPreset("singly-leak", true);
       const target = EXECUTION_STEPS.findIndex(s => s.heap.length === 2 && s.arrows.some(a => a.type === "bezier-left") && s.stack.length === 2);
       stepTo(target !== -1 ? target : 10);
-    `);
+    })()`);
     await sleep(500);
     await client.screenshot("hero-tokyo-night.png", 1440, 860);
 
@@ -149,19 +152,17 @@ async function main() {
     await client.screenshot("og-preview.png", 1200, 630);
 
     // 3. Memory leak detection — Dark Pro theme
-    await client.eval(`
+    await client.eval(`(() => {
       setTheme("dark-pro");
       const leakIdx = EXECUTION_STEPS.findIndex(s => s.isLeak);
       stepTo(leakIdx !== -1 ? leakIdx : EXECUTION_STEPS.length - 1);
-    `);
+    })()`);
     await sleep(500);
     await client.screenshot("memory-leak-dark.png", 1440, 860);
 
     // 4. Clean Light — Doubly Linked List with prev/next arrows
     await client.eval(`(() => {
       setTheme("clean-light");
-      const sel = document.getElementById("preset-select");
-      sel.value = "doubly-list";
       loadPreset("doubly-list", true);
       stepTo(EXECUTION_STEPS.length - 1);
     })()`);
@@ -171,8 +172,6 @@ async function main() {
     // 5. Binary tree — Tokyo Night
     await client.eval(`(() => {
       setTheme("tokyo-night");
-      const sel = document.getElementById("preset-select");
-      sel.value = "binary-tree";
       loadPreset("binary-tree", true);
       stepTo(EXECUTION_STEPS.length - 1);
     })()`);

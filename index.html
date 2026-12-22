@@ -2182,6 +2182,411 @@
       max-width: 185px;
     }
 
+    /* ==========================================================================
+       UX UPGRADE: VIEW POPOVER, MODE SEGMENTED SWITCH, EXAMPLES POPOVER,
+       EDIT OVERLAY, STEP NARRATOR, ONBOARDING BAR & DIFF HIGHLIGHTS
+       ========================================================================== */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .view-btn {
+      width: auto;
+      height: 32px;
+      padding: 0 10px;
+      gap: 6px;
+      border: 1px solid var(--border-base);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .view-btn:hover {
+      border-color: var(--border-focus);
+      background: var(--bg-hover);
+    }
+
+    .popover-anchor {
+      position: relative;
+    }
+
+    .settings-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 276px;
+      padding: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-base);
+      border-radius: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .settings-popover[hidden] {
+      display: none !important;
+    }
+
+    .settings-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .settings-row-inline {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .settings-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .settings-hint {
+      font-size: 10.5px;
+      color: var(--text-faint);
+      line-height: 1.35;
+    }
+
+    .segmented-group {
+      display: flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-base);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      flex: 1;
+      height: 26px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .seg-btn:hover {
+      color: var(--text-main);
+    }
+    .seg-btn[aria-pressed="true"],
+    .seg-btn[aria-checked="true"] {
+      background: var(--bg-hover);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .switch-pill {
+      height: 24px;
+      min-width: 52px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-base);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .switch-pill[aria-pressed="true"] {
+      background: var(--accent-ptr-bg);
+      color: var(--accent-ptr);
+      border-color: var(--accent-ptr);
+    }
+
+    /* Mode Segmented Switcher (Step vs Edit) */
+    .mode-segmented {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-base);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .mode-btn svg {
+      width: 12px;
+      height: 12px;
+    }
+    .mode-btn:hover {
+      color: var(--text-main);
+    }
+    .mode-btn.is-active {
+      background: var(--accent-ptr-bg);
+      color: var(--accent-ptr);
+      font-weight: 600;
+    }
+    .mode-btn.mode-edit.is-active {
+      background: var(--color-caller-bg);
+      color: var(--color-caller);
+    }
+
+    /* Examples Popover */
+    .examples-btn {
+      width: auto;
+      height: 26px;
+      padding: 0 9px;
+      gap: 5px;
+      border: 1px solid var(--border-base);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .examples-btn:hover {
+      border-color: var(--border-focus);
+      background: var(--bg-hover);
+    }
+
+    .examples-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 320px;
+      max-width: calc(100vw - 24px);
+      padding: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-base);
+      border-radius: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .examples-popover[hidden] {
+      display: none !important;
+    }
+
+    .example-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .example-item:hover {
+      background: var(--bg-hover);
+    }
+    .example-item.is-selected {
+      background: var(--accent-ptr-bg);
+      border-color: var(--border-focus);
+    }
+    .example-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .example-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-base);
+      color: var(--text-muted);
+    }
+    .example-desc {
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+    .examples-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 4px 2px;
+    }
+
+    /* Visual distinction between Step Mode and Edit Mode */
+    .editor-pane.is-editing {
+      box-shadow: inset 3px 0 0 var(--color-caller);
+    }
+    .subbar-hint {
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px;
+      color: var(--text-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .subbar-hint.is-editing {
+      color: var(--color-caller);
+      font-weight: 500;
+    }
+    .code-body {
+      cursor: default;
+    }
+
+    .edit-overlay-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 7px 14px;
+      background: var(--color-caller-bg);
+      border-bottom: 1px solid var(--color-caller-border);
+      color: var(--text-main);
+      font-size: 11.5px;
+      z-index: 12;
+      flex-shrink: 0;
+    }
+    .edit-overlay-banner[hidden] {
+      display: none !important;
+    }
+    .memory-column.is-stale .section-stack,
+    .memory-column.is-stale .section-heap,
+    .memory-column.is-stale #svg-arrows {
+      opacity: 0.42;
+      transition: opacity 0.18s ease;
+    }
+
+    /* First-time dismissible onboarding bar */
+    .onboarding-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 14px;
+      background: var(--accent-ptr-bg);
+      border-bottom: 1px solid var(--border-base);
+      font-size: 11.5px;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+    .onboarding-bar[hidden] {
+      display: none !important;
+    }
+    .onboarding-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .onboarding-step strong {
+      color: var(--accent-ptr);
+      font-weight: 600;
+    }
+    .onboarding-dismiss {
+      height: 22px;
+      padding: 0 9px;
+      border: 1px solid var(--border-base);
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .onboarding-dismiss:hover {
+      border-color: var(--border-focus);
+      background: var(--bg-hover);
+    }
+
+    /* Live Step Narrator docked at top of memory column */
+    .step-narrator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-base);
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-main);
+      z-index: 9;
+      flex-shrink: 0;
+    }
+    .step-narrator.is-leak {
+      background: var(--accent-warn-bg);
+      border-bottom-color: var(--accent-warn-border);
+    }
+    .narrator-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent-ptr-bg);
+      color: var(--accent-ptr);
+      border: 1px solid var(--border-base);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .step-narrator.is-leak .narrator-pill {
+      background: var(--accent-warn-bg);
+      color: var(--accent-warn);
+      border-color: var(--accent-warn-border);
+    }
+    .narrator-text {
+      color: var(--text-main);
+      min-width: 0;
+    }
+    .narrator-text code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: var(--bg-elevated);
+      color: var(--accent-ptr);
+    }
+
+    /* Visual Diff Highlighting on changed cells/blocks */
+    .cell-register.is-changed {
+      border-color: var(--accent-ptr);
+      box-shadow: 0 0 0 1px var(--accent-ptr), var(--shadow-cell);
+    }
+    .node-chunk.is-changed:not(.is-leak) {
+      border-color: var(--accent-ptr);
+      box-shadow: 0 0 0 1px var(--accent-ptr), var(--shadow-cell);
+    }
+
+    .edit-only[hidden] {
+      display: none !important;
+    }
+
     @media (max-width: 1100px) {
       .step-scrubber {
         width: 72px;
@@ -2246,45 +2651,48 @@
       </button>
     </div>
 
-    <!-- SELECTORES DE CONTROL (IDIOMA, MODO DE MEMORIA, TEMA, ATAJOS, GITHUB) -->
-    <div style="display: flex; gap: 8px; align-items: center;">
-      <button class="btn-action easy-mode-toggle" id="btn-easy-mode" type="button" aria-label="Hide guide and arrows" aria-pressed="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path class="easy-icon-rays" d="M12 1.5v2m-7.1.9 1.4 1.4M2.5 11h2m15 0h2m-4.3-7.2-1.4 1.4"></path>
-          <path class="easy-icon-bulb" d="M8 14.2a6 6 0 1 1 8 0c-.8.7-1 1.5-1 2.8H9c0-1.3-.2-2.1-1-2.8Z"></path>
-          <path d="M9 17h6m-5 3h4"></path>
-        </svg>
-      </button>
-      <div class="theme-picker" id="lang-picker">
-        <button id="lang-select" class="theme-select icon-select" type="button" title="Language / Idioma" aria-label="Language / Idioma" aria-haspopup="menu" aria-expanded="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"></circle>
-            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
+    <!-- RIGHT CONTROLS: VIEW POPOVER, HELP & GITHUB (NEVER CLIPS) -->
+    <div class="header-actions">
+      <div class="popover-anchor" id="view-settings-anchor">
+        <button id="btn-view-settings" class="btn-action view-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Display settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
           </svg>
+          <span id="view-settings-label">View</span>
         </button>
-        <div class="theme-picker-menu" id="lang-menu" role="menu" hidden>
-          <button class="theme-option lang-option" type="button" role="menuitemradio" data-lang="es" aria-checked="false">Español</button>
-          <button class="theme-option lang-option" type="button" role="menuitemradio" data-lang="en" aria-checked="true">English</button>
-        </div>
-      </div>
-      <select id="addr-mode-select" class="theme-select" title="Memory address format">
-        <option value="segmented">Pedagogical (S100 / H100)</option>
-        <option value="human-hex">Short Hex (0x7038 / 0x2010)</option>
-      </select>
-      <div class="theme-picker" id="theme-picker">
-        <button id="theme-select" class="theme-select icon-select" type="button" title="Visual theme" aria-label="Visual theme" aria-haspopup="menu" aria-expanded="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.7 1.7 0 0 1 1.2-2.9H18a3 3 0 0 0 3-3c0-4.8-4-8.7-9-8.7Z"></path>
-            <circle cx="7.5" cy="11" r=".8" fill="currentColor"></circle>
-            <circle cx="10" cy="7.5" r=".8" fill="currentColor"></circle>
-            <circle cx="14.5" cy="7.5" r=".8" fill="currentColor"></circle>
-            <circle cx="17" cy="11" r=".8" fill="currentColor"></circle>
-          </svg>
-        </button>
-        <div class="theme-picker-menu" id="theme-menu" role="menu" hidden>
-          <button class="theme-option" type="button" role="menuitemradio" data-theme="tokyo-night" aria-checked="true">Tokyo Night</button>
-          <button class="theme-option" type="button" role="menuitemradio" data-theme="dark-pro" aria-checked="false">Dark Pro</button>
-          <button class="theme-option" type="button" role="menuitemradio" data-theme="clean-light" aria-checked="false">Clean Light</button>
+        <div class="settings-popover" id="view-settings-menu" hidden>
+          <div class="settings-row settings-row-inline">
+            <div>
+              <div class="settings-label" id="lbl-arrows-guide">Arrows &amp; guides</div>
+              <div class="settings-hint" id="hint-arrows-guide">Show pointer links &amp; zone labels</div>
+            </div>
+            <button class="switch-pill" id="btn-easy-mode" type="button" aria-pressed="true">ON</button>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="addr-mode-select" id="lbl-addr-format">Memory addresses</label>
+            <select id="addr-mode-select" class="theme-select" style="width:100%;" title="Memory address format">
+              <option value="segmented">Pedagogical (S100 / H100)</option>
+              <option value="human-hex">Short Hex (0x7038 / 0x2010)</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <div class="settings-label" id="lbl-theme-pick">Theme</div>
+            <div class="segmented-group" role="group" aria-label="Visual theme">
+              <button class="seg-btn theme-option" type="button" data-theme="tokyo-night" aria-checked="true">Tokyo</button>
+              <button class="seg-btn theme-option" type="button" data-theme="dark-pro" aria-checked="false">Dark</button>
+              <button class="seg-btn theme-option" type="button" data-theme="clean-light" aria-checked="false">Light</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-label" id="lbl-lang-pick">Language</div>
+            <div class="segmented-group" role="group" aria-label="Language">
+              <button class="seg-btn lang-option" type="button" data-lang="en" aria-checked="true">English</button>
+              <button class="seg-btn lang-option" type="button" data-lang="es" aria-checked="false">Español</button>
+            </div>
+          </div>
         </div>
       </div>
       <button class="btn-action easy-mode-toggle" id="btn-shortcuts" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
@@ -2298,46 +2706,72 @@
     </div>
   </header>
 
+  <!-- FIRST-TIME DISMISSIBLE ONBOARDING BAR -->
+  <div class="onboarding-bar" id="onboarding-bar" hidden>
+    <div class="onboarding-steps" id="onboarding-steps"></div>
+    <button class="onboarding-dismiss" id="btn-dismiss-onboarding" type="button">Got it</button>
+  </div>
+
   <!-- WORKSPACE -->
   <!-- [REGION: HTML_WORKSPACE] -->
   <div class="workspace">
 
     <!-- 1. MITAD IZQUIERDA: EDITOR DE CÓDIGO (100% ALTURA) -->
-    <div class="editor-pane">
+    <div class="editor-pane" id="editor-pane">
       <div class="tab-header">
         <div class="tab-left">
-          <select id="preset-select" class="theme-select editor-select preset-select" title="Load example preset" aria-label="Load example preset"></select>
-          <select id="code-lang-select" class="theme-select editor-select" title="Compiler (C11 / C++17)">
-            <option value="auto">Auto (C/C++)</option>
-            <option value="c">C (C11)</option>
-            <option value="cpp">C++ (C++17)</option>
-          </select>
+          <div class="mode-segmented" role="group" aria-label="Editor mode">
+            <button class="mode-btn mode-trace is-active" id="btn-mode-trace" type="button" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <span id="mode-trace-label">Step</span>
+            </button>
+            <button class="mode-btn mode-edit" id="btn-mode-edit" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+              <span id="mode-edit-label">Edit</span>
+            </button>
+          </div>
+          <div class="popover-anchor" id="examples-anchor">
+            <button class="btn-action examples-btn" id="btn-examples" type="button" aria-haspopup="menu" aria-expanded="false">
+              <span id="examples-btn-label">Examples</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px;">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="examples-popover" id="examples-menu" role="menu" hidden></div>
+          </div>
         </div>
         <div class="tab-right">
-          <button class="btn-action editor-tab-btn" id="btn-toggle-edit" title="Toggle edit mode" aria-label="Edit mode">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:13px;height:13px;">
-              <path d="M12 20h9"></path>
-              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-            </svg>
-            <span class="btn-text" id="toggle-edit-label">Edit</span>
-          </button>
-          <button class="btn-action editor-tab-btn vim-toggle" id="btn-toggle-vim" title="Enable Vim mode" aria-label="Enable Vim mode" aria-pressed="false">
+          <select id="code-lang-select" class="theme-select editor-select edit-only" title="Compiler (C11 / C++17)" hidden>
+            <option value="auto">Auto</option>
+            <option value="c">C11</option>
+            <option value="cpp">C++17</option>
+          </select>
+          <button class="btn-action editor-tab-btn vim-toggle edit-only" id="btn-toggle-vim" title="Enable Vim mode" aria-label="Enable Vim mode" aria-pressed="false" hidden>
             <img src="assets/vim-logo.svg" alt="" aria-hidden="true">
             <span id="vim-toggle-label">Vim</span>
           </button>
-          <button class="btn-action btn-run" id="btn-run-code" title="Run &amp; trace (Ctrl+Enter)">
+          <button class="btn-action btn-run edit-only" id="btn-run-code" title="Run &amp; visualize (Ctrl+Enter)" hidden>
             <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:11px;height:11px;">
               <polygon points="5 3 19 12 5 21 5 3"></polygon>
             </svg>
-            <span class="btn-text">Run</span>
+            <span class="btn-text">Run &amp; Visualize</span>
           </button>
         </div>
       </div>
       <div class="editor-subbar">
-        <div class="call-chain" id="call-chain">
-          <span class="chain-callee">main()</span>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <div class="call-chain" id="call-chain">
+            <span class="chain-callee">main()</span>
+          </div>
+          <span class="subbar-hint" id="editor-mode-hint">Read-only trace · Double-click code to edit</span>
         </div>
-        <span id="line-indicator">Ln 1</span>
+        <span id="line-indicator" style="flex-shrink:0;">Ln 1</span>
       </div>
       <div class="editor-content-area">
         <div class="code-body" id="code-container">
@@ -2384,6 +2818,17 @@
 
     <!-- 2. MITAD DERECHA: MEMORIA (ARRIBA STACK, ABAJO HEAP) -->
     <div class="memory-column" id="memory-column">
+
+      <!-- STALE NOTICE WHEN IN EDIT MODE -->
+      <div class="edit-overlay-banner" id="edit-overlay-banner" hidden>
+        <span id="edit-overlay-text">Editing code — click <strong>Run &amp; Visualize</strong> (Ctrl+Enter) to update the diagram.</span>
+      </div>
+
+      <!-- LIVE STEP NARRATOR -->
+      <div class="step-narrator" id="step-narrator" aria-live="polite">
+        <span class="narrator-pill" id="narrator-pill">STEP 0</span>
+        <span class="narrator-text" id="narrator-text"></span>
+      </div>
       
       <!-- CAPA SVG GLOBAL DE FLECHAS EN LA COLUMNA DE MEMORIA -->
       <svg id="svg-arrows">
@@ -2487,9 +2932,25 @@
         vim_disable_title: "Desactivar modo Vim",
         vim_label: "Vim",
         vim_modes: { normal: "NORMAL", insert: "INSERTAR", visual: "VISUAL", replace: "REEMPLAZAR" },
-        run_title: "Compilar y ejecutar en vivo (Ctrl+Enter)",
+        run_title: "Compilar y visualizar cambios (Ctrl+Enter)",
         run_label: "Ejecutar",
         run_running: "Ejecutando...",
+        view_label: "Vista",
+        lbl_arrows_guide: "Flechas y guías",
+        hint_arrows_guide: "Mostrar flechas de punteros y etiquetas",
+        lbl_addr_format: "Formato de direcciones",
+        lbl_theme_pick: "Tema visual",
+        lbl_lang_pick: "Idioma",
+        mode_trace_label: "Pasos",
+        mode_edit_label: "Editar",
+        examples_label: "Ejemplos",
+        examples_new_title: "Nuevo / Código C en blanco",
+        examples_new_desc: "Empieza con una plantilla mínima de struct Node y main() para probar tu código.",
+        hint_step_mode: "Solo lectura · Doble clic en el código para editar",
+        hint_edit_mode: "Editando · Ctrl+Enter para visualizar",
+        edit_overlay_html: "Estás editando código — pulsa <strong>Ejecutar</strong> (Ctrl+Enter) para actualizar la memoria.",
+        onboarding_html: `<span class="onboarding-step"><strong>1.</strong> Avanza con → o Play</span><span class="onboarding-step"><strong>2.</strong> Pasa el cursor por una flecha para seguir el puntero</span><span class="onboarding-step"><strong>3.</strong> Pulsa Editar para escribir tu propio C/C++</span>`,
+        onboarding_dismiss: "Entendido",
         code_placeholder: "// Escribe código C o C++ aquí...",
         terminal_title: "Terminal y diagnósticos",
         terminal_clear_title: "Limpiar terminal",
@@ -2582,9 +3043,25 @@
         vim_disable_title: "Disable Vim mode",
         vim_label: "Vim",
         vim_modes: { normal: "NORMAL", insert: "INSERT", visual: "VISUAL", replace: "REPLACE" },
-        run_title: "Compile and run (Ctrl+Enter)",
-        run_label: "Run",
+        run_title: "Run and visualize changes (Ctrl+Enter)",
+        run_label: "Run & Visualize",
         run_running: "Running...",
+        view_label: "View",
+        lbl_arrows_guide: "Arrows & guides",
+        hint_arrows_guide: "Show pointer links & zone labels",
+        lbl_addr_format: "Memory addresses",
+        lbl_theme_pick: "Theme",
+        lbl_lang_pick: "Language",
+        mode_trace_label: "Step",
+        mode_edit_label: "Edit",
+        examples_label: "Examples",
+        examples_new_title: "New / Blank C template",
+        examples_new_desc: "Start with a minimal struct Node and main() to experiment with your own pointers.",
+        hint_step_mode: "Read-only trace · Double-click code to edit",
+        hint_edit_mode: "Editing · Ctrl+Enter to visualize",
+        edit_overlay_html: "Editing code — click <strong>Run &amp; Visualize</strong> (Ctrl+Enter) to update the diagram.",
+        onboarding_html: `<span class="onboarding-step"><strong>1.</strong> Step with → or Play</span><span class="onboarding-step"><strong>2.</strong> Hover arrows to trace pointers</span><span class="onboarding-step"><strong>3.</strong> Click Edit to write your own C/C++</span>`,
+        onboarding_dismiss: "Got it",
         code_placeholder: "// Write C or C++ code here...",
         terminal_title: "Terminal & Diagnostics",
         terminal_clear_title: "Clear terminal",
@@ -3166,6 +3643,16 @@
       const prevStep = idx > 0 ? EXECUTION_STEPS[idx - 1] : null;
       const justResumed = prevStep && prevStep.isExiting && !s.callSite;
 
+      // Compute diff sets for visual attention highlighting
+      const prevCells = new Map();
+      if (prevStep) {
+        (prevStep.stack || []).forEach(f => (f.cells || []).forEach(c => prevCells.set(c.id, String(c.val))));
+      }
+      const prevHeap = new Map();
+      if (prevStep) {
+        (prevStep.heap || []).forEach(b => prevHeap.set(b.id, JSON.stringify((b.members || []).map(m => [m.name, m.value, m.isInitialized !== false]))));
+      }
+
       const sg = document.getElementById("stack-grid");
       sg.innerHTML = s.stack.map((frame, frameIndex) => {
         const isTopFrame = frameIndex === s.stack.length - 1;
@@ -3200,8 +3687,10 @@
             <span class="frame-badge ${badgeClass}">${badgeText}</span>
           </div>
           <div class="frame-content">
-            ${frame.cells.map(c => `
-              <div class="cell-register" id="${c.id}">
+            ${frame.cells.map(c => {
+              const isChanged = prevStep && (!prevCells.has(c.id) || prevCells.get(c.id) !== String(c.val));
+              return `
+              <div class="cell-register${isChanged ? ' is-changed' : ''}" id="${c.id}">
                 <div class="tier-addr">
                   <span class="addr-hex">${formatAddr(c.addr)}</span>
                   <span class="addr-bytes">${c.bytes ?? 8}B</span>
@@ -3215,8 +3704,8 @@
                     return `<span class="alias-badge">${aliasDisplay}</span>`;
                   }).join('')}
                 </div>
-              </div>
-            `).join('')}
+              </div>`;
+            }).join('')}
           </div>
         </div>
       `;
@@ -3239,7 +3728,17 @@
           ? orderHeapByConnections(s.heap, s.stack)
           : s.heap.slice().sort((a, b) => Number.parseInt(a.addr, 16) - Number.parseInt(b.addr, 16));
       renderHeapBlocks(hg, heapBlocks, easyMode && !treeLayout, treeLayout);
+      if (prevStep) {
+        (s.heap || []).forEach(b => {
+          const sig = JSON.stringify((b.members || []).map(m => [m.name, m.value, m.isInitialized !== false]));
+          if (!prevHeap.has(b.id) || prevHeap.get(b.id) !== sig) {
+            document.getElementById(b.id)?.classList.add("is-changed");
+          }
+        });
+      }
       document.getElementById("heap-summary").textContent = s.isLeak ? dict.heap_summary_leak(s.heap.length) : dict.heap_summary_normal(s.heap.length);
+
+      renderStepNarrator(stepPosition, prevStep, s);
 
       requestAnimationFrame(() => {
         updateMemoryGuides();
@@ -3776,6 +4275,83 @@
     });
 
     const shortcutsModal = document.getElementById("shortcuts-modal");
+    function renderStepNarrator(stepPosition, prevStep, s) {
+      const box = document.getElementById("step-narrator");
+      const pill = document.getElementById("narrator-pill");
+      const text = document.getElementById("narrator-text");
+      if (!box || !pill || !text || !s) return;
+      const isEs = currentLang === "es";
+      box.classList.toggle("is-leak", Boolean(s.isLeak));
+      pill.textContent = s.isLeak ? (isEs ? "FUGA" : "LEAK") : `${isEs ? "PASO" : "STEP"} ${stepPosition}`;
+
+      const lineCode = (s.line > 0 && CODE_LINES[s.line - 1]) ? CODE_LINES[s.line - 1].trim() : "";
+      const activeFrame = (s.stack && s.stack.length) ? s.stack[s.stack.length - 1].frame : "main()";
+
+      if (s.isLeak) {
+        const leakCount = (s.heap || []).filter(b => b.isLeak).length;
+        text.innerHTML = isEs
+          ? `¡Fuga de memoria! <strong>${leakCount}</strong> bloque(s) en el montículo quedaron sin referencias vivas.`
+          : `Memory leak! <strong>${leakCount}</strong> Heap block(s) have 0 live references from the Stack.`;
+        return;
+      }
+
+      if (!prevStep || stepPosition === 0) {
+        const preset = window.PtrScopePresets?.getById(currentPresetId);
+        const desc = preset ? (preset.description[currentLang] || preset.description.en) : "";
+        if (desc) {
+          text.innerHTML = isEs
+            ? `${escapeHtml(desc)} Pulsa <strong>Siguiente (→)</strong> o <strong>Play (P)</strong>.`
+            : `${escapeHtml(desc)} Press <strong>Next (→)</strong> or <strong>Play (P)</strong>.`;
+        } else {
+          text.innerHTML = isEs
+            ? `Iniciando <code>${escapeHtml(activeFrame)}</code> — pulsa <strong>Siguiente (→)</strong> o <strong>Play (P)</strong>.`
+            : `Starting <code>${escapeHtml(activeFrame)}</code> — press <strong>Next (→)</strong> or <strong>Play (P)</strong>.`;
+        }
+        return;
+      }
+
+      const prevHeapIds = new Set((prevStep.heap || []).map(b => b.id));
+      const currHeapIds = new Set((s.heap || []).map(b => b.id));
+      const newBlock = (s.heap || []).find(b => !prevHeapIds.has(b.id));
+      const freedBlock = (prevStep.heap || []).find(b => !currHeapIds.has(b.id));
+      if (newBlock) {
+        const sz = String(newBlock.size || "16B").replace(/\s+/g, "");
+        const addr = escapeHtml(formatAddr(newBlock.addr));
+        text.innerHTML = isEs
+          ? `Reservados <strong>${escapeHtml(sz)}</strong> en el montículo (<code>${addr}</code>) — campos sin inicializar (<code>?</code>) hasta asignar.`
+          : `Allocated <strong>${escapeHtml(sz)}</strong> on the Heap (<code>${addr}</code>) — fields start uninitialized (<code>?</code>) until assigned.`;
+        return;
+      }
+      if (freedBlock) {
+        const addr = escapeHtml(formatAddr(freedBlock.addr));
+        text.innerHTML = isEs
+          ? `Liberado bloque <code>${addr}</code> del montículo — memoria devuelta.`
+          : `Freed Heap block <code>${addr}</code> — memory reclaimed.`;
+        return;
+      }
+
+      if ((s.stack || []).length > (prevStep.stack || []).length) {
+        text.innerHTML = isEs
+          ? `Entrada a <code>${escapeHtml(activeFrame)}</code> — se apila un nuevo marco en la Pila.`
+          : `Entered <code>${escapeHtml(activeFrame)}</code> — pushed a new frame onto the Call Stack.`;
+        return;
+      }
+      if (s.isExiting) {
+        text.innerHTML = isEs
+          ? `Retornando de <code>${escapeHtml(activeFrame)}</code> — su marco se libera, pero los bloques del montículo persisten.`
+          : `Returning from <code>${escapeHtml(activeFrame)}</code> — this frame will pop, while Heap blocks persist.`;
+        return;
+      }
+
+      if (lineCode) {
+        text.innerHTML = isEs
+          ? `Línea ${s.line}: <code>${escapeHtml(lineCode)}</code>`
+          : `Executed line ${s.line}: <code>${escapeHtml(lineCode)}</code>`;
+      } else {
+        text.textContent = isEs ? `Paso ${stepPosition} completado.` : `Step ${stepPosition} complete.`;
+      }
+    }
+
     function setShortcutsOpen(open) {
       if (!shortcutsModal) return;
       shortcutsModal.hidden = !open;
@@ -3799,8 +4375,8 @@
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         setShortcutsOpen(false);
-        closeLangMenu();
-        closeThemeMenu();
+        closeViewMenu();
+        closeExamplesMenu();
         return;
       }
       if (e.target instanceof Element && e.target.closest("input, textarea, select, button, [contenteditable='true']")) return;
@@ -3853,19 +4429,49 @@
         easyModeButton.setAttribute("aria-label", actionLabel);
         easyModeButton.setAttribute("title", actionLabel);
         easyModeButton.setAttribute("aria-pressed", String(easyMode));
+        easyModeButton.textContent = easyMode ? "ON" : "OFF";
       }
+
+      const viewLbl = document.getElementById("view-settings-label");
+      if (viewLbl) viewLbl.textContent = dict.view_label;
+      const lblArrows = document.getElementById("lbl-arrows-guide");
+      if (lblArrows) lblArrows.textContent = dict.lbl_arrows_guide;
+      const hintArrows = document.getElementById("hint-arrows-guide");
+      if (hintArrows) hintArrows.textContent = dict.hint_arrows_guide;
+      const lblAddr = document.getElementById("lbl-addr-format");
+      if (lblAddr) lblAddr.textContent = dict.lbl_addr_format;
+      const lblTheme = document.getElementById("lbl-theme-pick");
+      if (lblTheme) lblTheme.textContent = dict.lbl_theme_pick;
+      const lblLang = document.getElementById("lbl-lang-pick");
+      if (lblLang) lblLang.textContent = dict.lbl_lang_pick;
+      const modeTraceLbl = document.getElementById("mode-trace-label");
+      if (modeTraceLbl) modeTraceLbl.textContent = dict.mode_trace_label;
+      const modeEditLbl = document.getElementById("mode-edit-label");
+      if (modeEditLbl) modeEditLbl.textContent = dict.mode_edit_label;
+      const examplesLbl = document.getElementById("examples-btn-label");
+      if (examplesLbl) examplesLbl.textContent = dict.examples_label;
+      const modeHint = document.getElementById("editor-mode-hint");
+      if (modeHint) {
+        modeHint.textContent = editorCurrentMode === "edit" ? dict.hint_edit_mode : dict.hint_step_mode;
+        modeHint.classList.toggle("is-editing", editorCurrentMode === "edit");
+      }
+      const editOverlayTxt = document.getElementById("edit-overlay-text");
+      if (editOverlayTxt) editOverlayTxt.innerHTML = dict.edit_overlay_html;
+      const onboardingSteps = document.getElementById("onboarding-steps");
+      if (onboardingSteps) onboardingSteps.innerHTML = dict.onboarding_html;
+      const dismissBtn = document.getElementById("btn-dismiss-onboarding");
+      if (dismissBtn) dismissBtn.textContent = dict.onboarding_dismiss;
 
       const stepLbl = document.getElementById("step-lbl");
       if (stepLbl) stepLbl.textContent = dict.step_label;
 
-      const langSelect = document.getElementById("lang-select");
-      if (langSelect) {
-        langSelect.setAttribute("title", dict.lang_title);
-        langSelect.setAttribute("aria-label", dict.lang_title);
-        document.querySelectorAll(".lang-option").forEach((option) => {
-          option.setAttribute("aria-checked", String(option.dataset.lang === currentLang));
-        });
-      }
+      document.querySelectorAll(".lang-option").forEach((option) => {
+        option.setAttribute("aria-checked", String(option.dataset.lang === currentLang));
+      });
+      const currentTheme = document.documentElement.getAttribute("data-theme") || "tokyo-night";
+      document.querySelectorAll(".theme-option").forEach((option) => {
+        option.setAttribute("aria-checked", String(option.dataset.theme === currentTheme));
+      });
 
       const addrSelect = document.getElementById("addr-mode-select");
       if (addrSelect) {
@@ -3886,7 +4492,7 @@
       if (shortcutsList && Array.isArray(dict.shortcuts)) {
         shortcutsList.innerHTML = dict.shortcuts.map(([k, v]) => `<kbd>${escapeHtml(k)}</kbd><span>${escapeHtml(v)}</span>`).join("");
       }
-      populatePresetSelect();
+      populateExamplesMenu();
 
       const themeSelect = document.getElementById("theme-select");
       if (themeSelect) {
@@ -3971,34 +4577,32 @@
       renderStep(currentStep);
     }
 
-    const langPicker = document.getElementById("lang-picker");
-    const langSelect = document.getElementById("lang-select");
-    const langMenu = document.getElementById("lang-menu");
+    const viewSettingsAnchor = document.getElementById("view-settings-anchor");
+    const viewSettingsBtn = document.getElementById("btn-view-settings");
+    const viewSettingsMenu = document.getElementById("view-settings-menu");
 
-    function closeLangMenu() {
-      if (langMenu) langMenu.hidden = true;
-      if (langSelect) langSelect.setAttribute("aria-expanded", "false");
+    function closeViewMenu() {
+      if (viewSettingsMenu) viewSettingsMenu.hidden = true;
+      if (viewSettingsBtn) viewSettingsBtn.setAttribute("aria-expanded", "false");
     }
 
-    if (langPicker && langSelect && langMenu) {
-      langSelect.addEventListener("click", () => {
-        closeThemeMenu();
-        langMenu.hidden = !langMenu.hidden;
-        langSelect.setAttribute("aria-expanded", String(!langMenu.hidden));
-      });
-      langSelect.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeLangMenu();
-      });
-      langMenu.querySelectorAll(".lang-option").forEach((option) => {
-        option.addEventListener("click", () => {
-          setLang(option.dataset.lang);
-          closeLangMenu();
-        });
+    if (viewSettingsAnchor && viewSettingsBtn && viewSettingsMenu) {
+      viewSettingsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeExamplesMenu();
+        viewSettingsMenu.hidden = !viewSettingsMenu.hidden;
+        viewSettingsBtn.setAttribute("aria-expanded", String(!viewSettingsMenu.hidden));
       });
       document.addEventListener("click", (e) => {
-        if (!langPicker.contains(e.target)) closeLangMenu();
+        if (!viewSettingsAnchor.contains(e.target)) closeViewMenu();
       });
     }
+
+    document.querySelectorAll(".lang-option").forEach((option) => {
+      option.addEventListener("click", () => {
+        setLang(option.dataset.lang);
+      });
+    });
 
     // Gestión persistente de Tema (multi-tier: localStorage + sessionStorage + DOM)
     function getStoredTheme() {
@@ -4012,18 +4616,6 @@
     function setTheme(theme) {
       if (!["tokyo-night", "dark-pro", "clean-light"].includes(theme)) return;
       document.documentElement.setAttribute("data-theme", theme);
-      const dict = I18N[currentLang] || I18N.es;
-      const labels = {
-        "tokyo-night": dict.theme_tokyo,
-        "dark-pro": dict.theme_dark,
-        "clean-light": dict.theme_light
-      };
-      const themeSelect = document.getElementById("theme-select");
-      if (themeSelect) {
-        const label = `${dict.theme_title}: ${labels[theme]}`;
-        themeSelect.setAttribute("title", label);
-        themeSelect.setAttribute("aria-label", label);
-      }
       document.querySelectorAll(".theme-option").forEach((option) => {
         option.setAttribute("aria-checked", String(option.dataset.theme === theme));
       });
@@ -4031,46 +4623,33 @@
         localStorage.setItem("memvis_theme", theme);
         sessionStorage.setItem("memvis_theme", theme);
       } catch (e) {}
-      closeThemeMenu();
       setTimeout(() => renderArrows(EXECUTION_STEPS[currentStep].arrows), 40);
     }
 
-    const themePicker = document.getElementById("theme-picker");
-    const themeSelect = document.getElementById("theme-select");
-    const themeMenu = document.getElementById("theme-menu");
+    document.querySelectorAll(".theme-option").forEach((option) => {
+      option.addEventListener("click", () => {
+        setTheme(option.dataset.theme);
+      });
+    });
 
-    function closeThemeMenu() {
-      if (themeMenu) themeMenu.hidden = true;
-      if (themeSelect) themeSelect.setAttribute("aria-expanded", "false");
+    const examplesAnchor = document.getElementById("examples-anchor");
+    const examplesBtn = document.getElementById("btn-examples");
+    const examplesMenu = document.getElementById("examples-menu");
+
+    function closeExamplesMenu() {
+      if (examplesMenu) examplesMenu.hidden = true;
+      if (examplesBtn) examplesBtn.setAttribute("aria-expanded", "false");
     }
 
-    if (themePicker && themeSelect && themeMenu) {
-      themeSelect.addEventListener("click", (e) => {
-        if (e.detail === 0) return;
-        closeLangMenu();
-        themeMenu.hidden = !themeMenu.hidden;
-        themeSelect.setAttribute("aria-expanded", String(!themeMenu.hidden));
-      });
-      themeSelect.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeThemeMenu();
-        else if (e.key !== "Tab") e.preventDefault();
-      });
-      themeMenu.querySelectorAll(".theme-option").forEach((option) => {
-        option.addEventListener("click", (e) => {
-          if (e.detail === 0) return;
-          setTheme(option.dataset.theme);
-          themeSelect.blur();
-          option.blur();
-        });
-        option.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") {
-            closeThemeMenu();
-            themeSelect.focus();
-          } else if (e.key !== "Tab") e.preventDefault();
-        });
+    if (examplesAnchor && examplesBtn && examplesMenu) {
+      examplesBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeViewMenu();
+        examplesMenu.hidden = !examplesMenu.hidden;
+        examplesBtn.setAttribute("aria-expanded", String(!examplesMenu.hidden));
       });
       document.addEventListener("click", (e) => {
-        if (!themePicker.contains(e.target)) closeThemeMenu();
+        if (!examplesAnchor.contains(e.target)) closeExamplesMenu();
       });
     }
 
@@ -4223,21 +4802,44 @@
       renderEditor();
     }
 
-    let editorCurrentMode = "edit"; // "trace" | "edit"
+    let editorCurrentMode = "trace"; // "trace" | "edit"
+    let currentPresetId = "singly-leak";
 
     function setEditorMode(mode) {
-      const dict = I18N[currentLang] || I18N.es;
+      const dict = I18N[currentLang] || I18N.en;
       editorCurrentMode = mode;
+      const isEdit = mode === "edit";
       const codeContainer = document.getElementById("code-container");
       const editorWrapper = document.getElementById("code-editor-wrapper");
-      const toggleLabel = document.getElementById("toggle-edit-label");
-      const toggleBtn = document.getElementById("btn-toggle-edit");
+      const editorPane = document.getElementById("editor-pane");
+      const memoryCol = document.getElementById("memory-column");
+      const overlay = document.getElementById("edit-overlay-banner");
+      const btnTrace = document.getElementById("btn-mode-trace");
+      const btnEdit = document.getElementById("btn-mode-edit");
+      const modeHint = document.getElementById("editor-mode-hint");
 
-      if (mode === "edit") {
+      if (isEdit) stopPlayback();
+
+      document.querySelectorAll(".edit-only").forEach((el) => { el.hidden = !isEdit; });
+      if (editorPane) editorPane.classList.toggle("is-editing", isEdit);
+      if (memoryCol) memoryCol.classList.toggle("is-stale", isEdit);
+      if (overlay) overlay.hidden = !isEdit;
+      if (btnTrace) {
+        btnTrace.classList.toggle("is-active", !isEdit);
+        btnTrace.setAttribute("aria-pressed", String(!isEdit));
+      }
+      if (btnEdit) {
+        btnEdit.classList.toggle("is-active", isEdit);
+        btnEdit.setAttribute("aria-pressed", String(isEdit));
+      }
+      if (modeHint) {
+        modeHint.textContent = isEdit ? dict.hint_edit_mode : dict.hint_step_mode;
+        modeHint.classList.toggle("is-editing", isEdit);
+      }
+
+      if (isEdit) {
         if (codeContainer) codeContainer.style.display = "none";
         if (editorWrapper) editorWrapper.style.display = "flex";
-        if (toggleLabel) toggleLabel.textContent = dict.view_label;
-        if (toggleBtn) toggleBtn.setAttribute("aria-pressed", "true");
         if (codeMirrorEditor) {
           codeMirrorEditor.refresh();
           codeMirrorEditor.focus();
@@ -4245,8 +4847,6 @@
       } else {
         if (editorWrapper) editorWrapper.style.display = "none";
         if (codeContainer) codeContainer.style.display = "block";
-        if (toggleLabel) toggleLabel.textContent = dict.edit_label;
-        if (toggleBtn) toggleBtn.setAttribute("aria-pressed", "false");
         const activeLine = getActiveCodeLine(EXECUTION_STEPS[currentStep]);
         renderCode(activeLine, EXECUTION_STEPS[currentStep].callSite);
       }
@@ -4325,33 +4925,51 @@
       renderStep(0);
     }
 
-    function populatePresetSelect() {
-      const sel = document.getElementById("preset-select");
-      if (!sel || !window.PtrScopePresets) return;
+    function populateExamplesMenu() {
+      const menu = document.getElementById("examples-menu");
+      if (!menu || !window.PtrScopePresets) return;
       const dict = I18N[currentLang] || I18N.en;
-      const currentVal = sel.value || "singly-leak";
-      sel.title = dict.preset_title;
-      const opts = window.PtrScopePresets.PRESETS.map((p) => {
-        const label = `${p.badge} · ${p.title[currentLang] || p.title.en}`;
-        return `<option value="${p.id}">${escapeHtml(label)}</option>`;
+      const items = window.PtrScopePresets.PRESETS.map((p) => {
+        const title = p.title[currentLang] || p.title.en;
+        const desc = p.description?.[currentLang] || p.description?.en || "";
+        const selected = p.id === currentPresetId ? " is-selected" : "";
+        return `<button class="example-item${selected}" type="button" role="menuitem" data-preset="${p.id}">
+          <div class="example-item-top"><span>${escapeHtml(title)}</span><span class="example-badge">${escapeHtml(p.badge)}</span></div>
+          <div class="example-desc">${escapeHtml(desc)}</div>
+        </button>`;
       });
-      opts.push(`<option value="__blank__">${escapeHtml(dict.preset_blank)}</option>`);
-      sel.innerHTML = opts.join("");
-      sel.value = currentVal;
+      items.push('<div class="examples-divider"></div>');
+      items.push(`<button class="example-item${currentPresetId === '__blank__' ? ' is-selected' : ''}" type="button" role="menuitem" data-preset="__blank__">
+        <div class="example-item-top"><span>+ ${escapeHtml(dict.examples_new_title)}</span><span class="example-badge">C11</span></div>
+        <div class="example-desc">${escapeHtml(dict.examples_new_desc)}</div>
+      </button>`);
+      menu.innerHTML = items.join("");
+      menu.querySelectorAll(".example-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          closeExamplesMenu();
+          loadPreset(btn.dataset.preset, btn.dataset.preset !== "__blank__");
+        });
+      });
+    }
+
+    function populatePresetSelect() {
+      populateExamplesMenu();
     }
 
     function loadPreset(presetId, switchToTrace = true) {
       stopPlayback();
+      currentPresetId = presetId;
       const textarea = document.getElementById("code-editor-input");
       const langSelect = document.getElementById("code-lang-select");
       if (presetId === "__blank__") {
-        if (codeMirrorEditor) codeMirrorEditor.setValue("");
-        if (textarea) textarea.value = "";
-        CODE_LINES = [];
-        EXECUTION_STEPS = [{ line: 0, stack: [], heap: [], arrows: [] }];
-        currentStep = 0;
-        document.querySelector(".stepper-hub").hidden = true;
-        renderStep(0);
+        const starter = window.PtrScopePresets?.BLANK_TEMPLATE || "";
+        if (codeMirrorEditor) {
+          codeMirrorEditor.setValue(starter);
+          codeMirrorEditor.setOption("mode", "text/x-csrc");
+        }
+        if (textarea) textarea.value = starter;
+        if (langSelect) langSelect.value = "c";
+        populateExamplesMenu();
         setEditorMode("edit");
         return;
       }
@@ -4367,9 +4985,11 @@
         const trace = window.PtrScopeBrowserTracer.trace(preset.code, preset.lang);
         if (trace.success) {
           applyTraceResult(preset.code, trace, switchToTrace);
+          populateExamplesMenu();
           return;
         }
       }
+      populateExamplesMenu();
       setEditorMode("edit");
     }
 
@@ -4476,13 +5096,23 @@
       }
     }
 
-    document.getElementById("preset-select").addEventListener("change", (e) => {
-      loadPreset(e.target.value, true);
+    document.getElementById("btn-mode-trace").addEventListener("click", () => {
+      setEditorMode("trace");
     });
-
-    document.getElementById("btn-toggle-edit").addEventListener("click", () => {
-      setEditorMode(editorCurrentMode === "trace" ? "edit" : "trace");
+    document.getElementById("btn-mode-edit").addEventListener("click", () => {
+      setEditorMode("edit");
     });
+    document.getElementById("code-container").addEventListener("dblclick", () => {
+      if (editorCurrentMode === "trace") setEditorMode("edit");
+    });
+    const dismissOnboardingBtn = document.getElementById("btn-dismiss-onboarding");
+    if (dismissOnboardingBtn) {
+      dismissOnboardingBtn.addEventListener("click", () => {
+        const bar = document.getElementById("onboarding-bar");
+        if (bar) bar.hidden = true;
+        try { localStorage.setItem("ptrscope_seen_guide", "1"); } catch (e) {}
+      });
+    }
 
     document.getElementById("btn-toggle-vim").addEventListener("click", () => setVimMode(!vimEnabled));
     document.getElementById("code-lang-select").addEventListener("change", (event) => {
@@ -4547,8 +5177,16 @@
 
     // 2. Inicializar CodeMirror y cargar preset por defecto al instante
     initCodeEditor();
-    populatePresetSelect();
+    populateExamplesMenu();
     loadPreset("singly-leak", true);
+
+    // 2b. Mostrar guía rápida solo en la primera visita
+    try {
+      const onboardingBar = document.getElementById("onboarding-bar");
+      if (onboardingBar && !localStorage.getItem("ptrscope_seen_guide")) {
+        onboardingBar.hidden = false;
+      }
+    } catch (e) {}
 
     // 3. Limpiar parámetros residuales (conservando ?api= si aplica)
     try {

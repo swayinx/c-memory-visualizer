@@ -14,6 +14,10 @@
         es: "Lista enlazada + fuga",
         en: "Singly Linked List + Leak"
       },
+      description: {
+        es: "Mira cómo Push(&head, val) usa un puntero doble **headRef y por qué head = NULL provoca una fuga.",
+        en: "Watch Push(&head, val) use a double pointer **headRef and see why head = NULL leaks two heap blocks."
+      },
       code: `#include <stdlib.h>
 
 struct Node {
@@ -43,6 +47,10 @@ int main() {
       title: {
         es: "Lista doblemente enlazada",
         en: "Doubly Linked List"
+      },
+      description: {
+        es: "Explora punteros bidireccionales prev y next entre nodos del Heap con head y tail.",
+        en: "Explore bidirectional prev and next pointers between heap nodes with head and tail."
       },
       code: `#include <stdlib.h>
 
@@ -81,6 +89,10 @@ int main() {
         es: "Árbol binario",
         en: "Binary Tree"
       },
+      description: {
+        es: "Observa cómo las llamadas auxiliares construyen un árbol binario en el Heap con disposición automática.",
+        en: "See how helper calls build a binary tree on the heap with automatic left / right layout."
+      },
       code: `#include <stdlib.h>
 
 struct Node {
@@ -112,6 +124,10 @@ int main() {
         es: "C++ new / delete limpio",
         en: "C++ new / delete (No Leak)"
       },
+      description: {
+        es: "Reserva nodos con new y libera cada bloque con delete para terminar con 0 fugas.",
+        en: "Allocate nodes with new and reclaim every block cleanly with delete (zero leaks)."
+      },
       code: `struct Node {
     int data;
     Node* next;
@@ -134,8 +150,27 @@ int main() {
     }
   ];
 
+  const BLANK_TEMPLATE = `#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node* next;
+};
+
+int main() {
+    struct Node* head = (struct Node*)malloc(sizeof(struct Node));
+    head->data = 42;
+    head->next = NULL;
+
+    // Free memory before exiting to avoid leaks:
+    // free(head);
+    // head = NULL;
+    return 0;
+}`;
+
   const api = {
     PRESETS,
+    BLANK_TEMPLATE,
     getById(id) {
       return PRESETS.find((p) => p.id === id) || null;
     }
