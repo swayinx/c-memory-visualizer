@@ -84,6 +84,7 @@
        [REGION: CSS_THEMES] VARIABLES Y DESIGN TOKENS (DARK PRO / TOKYO NIGHT / LIGHT)
        ========================================================================== */
     :root[data-theme="dark-pro"] {
+      color-scheme: dark;
       --bg-canvas: #09090b;
       --bg-surface: #111114;
       --bg-elevated: #18181c;
@@ -148,6 +149,7 @@
     }
 
     :root[data-theme="tokyo-night"] {
+      color-scheme: dark;
       --bg-canvas: #1a1b26;
       --bg-surface: #1f2335;
       --bg-elevated: #292e42;
@@ -212,6 +214,7 @@
     }
 
     :root[data-theme="clean-light"] {
+      color-scheme: light;
       --bg-canvas: #ffffff;
       --bg-surface: #f8fafc;
       --bg-elevated: #ffffff;
@@ -2069,9 +2072,15 @@
       cursor: pointer;
     }
 
+    select option,
+    select optgroup {
+      background-color: var(--bg-elevated);
+      color: var(--text-main);
+    }
+
     .speed-select {
       height: 26px;
-      padding: 0 6px;
+      padding: 0 8px 0 10px;
       font-size: 10.5px;
       font-family: 'JetBrains Mono', monospace;
       background: transparent;
@@ -2082,7 +2091,8 @@
       cursor: pointer;
     }
 
-    .speed-select:hover {
+    .speed-select:hover,
+    .speed-select:focus-visible {
       color: var(--text-main);
     }
 
