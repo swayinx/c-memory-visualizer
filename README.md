@@ -5,7 +5,7 @@
   <p>Step through live stack frames, heap allocations, pointer arrows, dereference aliases, and memory leaks — directly in your browser or powered by GCC/G++ &amp; GDB.</p>
 
   <p>
-    <a href="https://c-memory-visualizer.vercel.app/"><img src="https://img.shields.io/badge/Live%20Demo-PtrScope-7aa2f7?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" /></a>
+    <a href="https://c-memory-visualizer-six.vercel.app/"><img src="https://img.shields.io/badge/Live%20Demo-PtrScope-7aa2f7?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" /></a>
     <a href="https://github.com/swayinx/c-memory-visualizer/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-9ece6a?style=for-the-badge" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/C11%20%7C%20C%2B%2B17-Pointers-bb9af7?style=for-the-badge" alt="C11 and C++17" />
     <img src="https://img.shields.io/badge/Engine-Browser%20%2B%20GDB-7dcfff?style=for-the-badge" alt="Dual Engine" />
@@ -105,7 +105,7 @@ Understanding pointers (`*p`, `**headRef`), heap lifetimes (`malloc`/`free`, `ne
 ## Quickstart
 
 ### 1. Use Online (Instant)
-Open **[c-memory-visualizer.vercel.app](https://c-memory-visualizer.vercel.app/)** — no install required.
+Open **[c-memory-visualizer.vercel.app](https://c-memory-visualizer-six.vercel.app/)** — no install required.
 
 ### 2. Run Locally with Full GCC/G++ & GDB Backend
 Requires Linux with `python3`, `gcc`, `g++`, `gdb`, and `bubblewrap`:

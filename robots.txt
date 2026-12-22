@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://c-memory-visualizer.vercel.app/sitemap.xml
+Sitemap: https://c-memory-visualizer-six.vercel.app/sitemap.xml
