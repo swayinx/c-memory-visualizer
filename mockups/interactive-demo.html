@@ -1,0 +1,3695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MemoryVisualizer · Trazador de Memoria Física (C/C++ x86_64)</title>
+
+  <!-- BLINDAJE INMEDIATO DE TEMA E IDIOMA: Aplica el tema e idioma persistentes antes de pintar el primer pixel -->
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem("memvis_theme") || sessionStorage.getItem("memvis_theme") || "tokyo-night";
+        document.documentElement.setAttribute("data-theme", t);
+        var l = localStorage.getItem("memvis_lang") || sessionStorage.getItem("memvis_lang") || "es";
+        document.documentElement.setAttribute("lang", l);
+        // Si hay parametros residuales en la URL de sesiones previas, eliminarlos de inmediato sin recargar
+        if (window.location.search) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch(e) {}
+    })();
+  </script>
+  
+  <!-- Pedagogical Guardrails & Language Engine -->
+  <script src="js/guardrails.js"></script>
+  <link rel="stylesheet" href="node_modules/codemirror/lib/codemirror.css">
+  <script src="node_modules/codemirror/lib/codemirror.js"></script>
+  <script src="node_modules/codemirror/addon/search/searchcursor.js"></script>
+  <script src="node_modules/codemirror/addon/dialog/dialog.js"></script>
+  <script src="node_modules/codemirror/addon/edit/matchbrackets.js"></script>
+  <script src="node_modules/codemirror/addon/edit/closebrackets.js"></script>
+  <script src="node_modules/codemirror/mode/clike/clike.js"></script>
+  <script src="node_modules/cm5-vim/vim.js"></script>
+  
+  <!-- Tipografía de Ingeniería: JetBrains Mono (Código y Celdas) e Inter (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       [REGION: CSS_THEMES] VARIABLES Y DESIGN TOKENS (DARK PRO / TOKYO NIGHT / LIGHT)
+       ========================================================================== */
+    :root[data-theme="dark-pro"] {
+      --bg-canvas: #09090b;
+      --bg-surface: #111114;
+      --bg-elevated: #18181c;
+      --bg-hover: #222228;
+      
+      --dot-color: rgba(255, 255, 255, 0.05);
+      --border-base: rgba(255, 255, 255, 0.09);
+      --border-subtle: rgba(255, 255, 255, 0.05);
+      --border-focus: #38bdf8;
+      
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-faint: #52525b;
+      
+      --accent-ptr: #38bdf8;
+      --accent-ptr-bg: rgba(56, 189, 248, 0.08);
+      
+      --accent-heap: #c084fc;
+      --accent-heap-bg: rgba(192, 132, 252, 0.08);
+      
+      --accent-alias: #34d399;
+      --accent-alias-bg: rgba(52, 211, 153, 0.08);
+      
+      --accent-warn: #fb7185;
+      --accent-warn-bg: rgba(251, 113, 133, 0.1);
+      --accent-warn-border: rgba(251, 113, 133, 0.35);
+      
+      --arrow-color: rgba(244, 244, 245, 0.4);
+      --arrow-active: #38bdf8;
+      --line-active-bg: rgba(56, 189, 248, 0.1);
+      --line-active-border: #38bdf8;
+      
+      /* Colores Semánticos por Puntero (Cero Confusión Visual) */
+      --color-ptr-head: #38bdf8;       /* Azul Cielo: variable head */
+      --color-ptr-headref: #fbbf24;    /* Ámbar Dorado: puntero a puntero headRef */
+      --color-ptr-newnode: #34d399;    /* Esmeralda Menta: variable newNode */
+      --color-ptr-prev: #fb7185;
+      --color-ptr-tail: #fbbf24;
+      --color-ptr-next: #c084fc;       /* Amatista Violeta: campo structural next */
+      
+      --shadow-cell: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --bg-header-bar: rgba(0, 0, 0, 0.28);
+    }
+
+    :root[data-theme="tokyo-night"] {
+      --bg-canvas: #1a1b26;
+      --bg-surface: #1f2335;
+      --bg-elevated: #292e42;
+      --bg-hover: #3b4261;
+      
+      --dot-color: rgba(122, 162, 247, 0.09);
+      --border-base: #3b4261;
+      --border-subtle: #292e42;
+      --border-focus: #7aa2f7;
+      
+      --text-main: #c0caf5;
+      --text-muted: #7aa2f7;
+      --text-faint: #565f89;
+      
+      --accent-ptr: #7dcfff;
+      --accent-ptr-bg: rgba(125, 207, 255, 0.1);
+      
+      --accent-heap: #bb9af7;
+      --accent-heap-bg: rgba(187, 154, 247, 0.1);
+      
+      --accent-alias: #9ece6a;
+      --accent-alias-bg: rgba(158, 206, 106, 0.1);
+      
+      --accent-warn: #f7768e;
+      --accent-warn-bg: rgba(247, 118, 142, 0.12);
+      --accent-warn-border: rgba(247, 118, 142, 0.35);
+      
+      --arrow-color: rgba(122, 162, 247, 0.45);
+      --arrow-active: #7dcfff;
+      --line-active-bg: rgba(122, 162, 247, 0.14);
+      --line-active-border: #7aa2f7;
+      
+      /* Colores Semánticos por Puntero en Tokyo Night */
+      --color-ptr-head: #7aa2f7;
+      --color-ptr-headref: #e0af68;
+      --color-ptr-newnode: #9ece6a;
+      --color-ptr-prev: #f7768e;
+      --color-ptr-tail: #e0af68;
+      --color-ptr-next: #bb9af7;
+      
+      --shadow-cell: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(122, 162, 247, 0.08);
+      --bg-header-bar: rgba(0, 0, 0, 0.24);
+    }
+
+    :root[data-theme="clean-light"] {
+      --bg-canvas: #ffffff;
+      --bg-surface: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-hover: #f1f5f9;
+      
+      --dot-color: rgba(15, 23, 42, 0.06);
+      --border-base: #e2e8f0;
+      --border-subtle: #cbd5e1;
+      --border-focus: #0284c7;
+      
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --text-faint: #64748b;
+      
+      --accent-ptr: #0284c7;
+      --accent-ptr-bg: rgba(2, 132, 199, 0.06);
+      
+      --accent-heap: #7c3aed;
+      --accent-heap-bg: rgba(124, 58, 237, 0.06);
+      
+      --accent-alias: #059669;
+      --accent-alias-bg: rgba(5, 150, 105, 0.06);
+      
+      --accent-warn: #dc2626;
+      --accent-warn-bg: rgba(220, 38, 38, 0.08);
+      --accent-warn-border: rgba(220, 38, 38, 0.3);
+      
+      --arrow-color: rgba(71, 85, 105, 0.4);
+      --arrow-active: #0284c7;
+      --line-active-bg: rgba(2, 132, 199, 0.06);
+      --line-active-border: #0284c7;
+      
+      /* Colores Semánticos por Puntero en Clean Light */
+      --color-ptr-head: #0284c7;
+      --color-ptr-headref: #d97706;
+      --color-ptr-newnode: #059669;
+      --color-ptr-prev: #e11d48;
+      --color-ptr-tail: #d97706;
+      --color-ptr-next: #7c3aed;
+      
+      --shadow-cell: 0 1px 3px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --bg-header-bar: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    /* ==========================================================================
+       TOP COMMAND BAR (LIMPIO Y CONCISO: 44px)
+       ========================================================================== */
+    header {
+      height: 44px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-base);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+      z-index: 50;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 20px;
+      height: 20px;
+      background: var(--text-main);
+      color: var(--bg-canvas);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .brand-name {
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+    }
+
+    /* CONTROLES STEPPER CENTRALES */
+    .stepper-hub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-bar {
+      display: flex;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-base);
+      border-radius: 6px;
+      padding: 2px;
+      height: 32px;
+      box-sizing: border-box;
+    }
+
+    .btn-action.function-skip-toggle {
+      width: auto;
+      height: 32px;
+      padding: 0 9px;
+      border: 1px solid var(--border-base);
+      background: var(--bg-elevated);
+      gap: 6px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .btn-action[hidden] { display: none !important; }
+
+    .btn-action.function-skip-toggle[aria-pressed="true"] {
+      color: var(--accent-ptr);
+      border-color: var(--accent-ptr);
+      background: var(--accent-ptr-bg);
+    }
+
+    .btn-action {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      width: 30px;
+      height: 28px;
+      padding: 0;
+      font-size: 11px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      cursor: pointer;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+      line-height: 1;
+    }
+
+    .btn-action svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .btn-action:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .btn-action:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .easy-mode-toggle {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--border-base);
+      background: var(--bg-elevated);
+    }
+
+    .easy-mode-toggle svg { width: 16px; height: 16px; }
+    .easy-mode-toggle[aria-pressed="true"] {
+      color: var(--accent-ptr);
+      border-color: var(--accent-ptr);
+    }
+
+    .easy-icon-rays,
+    .easy-icon-bulb { transition: opacity 0.2s ease, stroke-dashoffset 0.25s ease, fill-opacity 0.2s ease; }
+    .easy-icon-rays { opacity: 0.28; stroke-dasharray: 24; stroke-dashoffset: 24; }
+    .easy-icon-bulb { fill: currentColor; fill-opacity: 0; }
+    .easy-mode-toggle[aria-pressed="true"] .easy-icon-rays { opacity: 1; stroke-dashoffset: 0; }
+    .easy-mode-toggle[aria-pressed="true"] .easy-icon-bulb { fill-opacity: 0.16; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .easy-icon-rays,
+      .easy-icon-bulb { transition: none; }
+    }
+
+    #svg-arrows.arrows-hidden { visibility: hidden; }
+
+    .step-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 26px;
+      border-left: 1px solid var(--border-base);
+      border-right: 1px solid var(--border-base);
+      user-select: none;
+    }
+
+    .step-sep {
+      color: var(--text-faint);
+      margin: 0 1px;
+    }
+
+    .step-display strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* THEME / LANG / ADDR SELECTOR */
+    .theme-select {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-base);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      height: 32px;
+      padding: 0 24px 0 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23888888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      box-sizing: border-box;
+    }
+
+    .theme-select:hover {
+      border-color: var(--border-focus);
+      background-color: var(--bg-hover);
+    }
+
+    .theme-select.icon-select {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      padding: 0;
+      background-image: none;
+    }
+
+    .icon-select svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .theme-picker {
+      position: relative;
+    }
+
+    .theme-picker-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      z-index: 50;
+      min-width: max-content;
+      padding: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-base);
+      border-radius: 6px;
+      box-shadow: var(--shadow-cell);
+    }
+
+    .theme-picker-menu[hidden] {
+      display: none;
+    }
+
+    .theme-option {
+      display: block;
+      width: 100%;
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .theme-option:hover,
+    .theme-option[aria-checked="true"] {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       DISTRIBUCIÓN VERTICAL:
+       IZQUIERDA: CÓDIGO (100% ALTURA)
+       DERECHA: ARRIBA STACK / ABAJO HEAP
+       ========================================================================== */
+    /* [REGION: CSS_WORKSPACE] */
+    .workspace {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 44px - 26px);
+      overflow: hidden;
+    }
+
+    /* 1. MITAD IZQUIERDA: EDITOR DE CÓDIGO (40% ANCHO) */
+    /* [REGION: CSS_EDITOR] */
+    .editor-pane {
+      width: 40%;
+      min-width: 360px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-base);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .tab-header {
+      min-height: 32px;
+      border-bottom: 1px solid var(--border-base);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      padding: 4px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-canvas);
+    }
+
+    .tab-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .call-chain {
+      font-size: 10px;
+      color: var(--text-faint);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 7px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .chain-caller {
+      color: #fbbf24;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 3px;
+      transition: background 0.12s ease;
+    }
+
+    .chain-caller:hover {
+      background: rgba(251, 191, 36, 0.15);
+      text-decoration: underline;
+    }
+
+    .chain-arrow {
+      color: var(--text-faint);
+      user-select: none;
+    }
+
+    .chain-callee {
+      color: var(--accent-ptr);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 3px;
+      transition: background 0.12s ease;
+    }
+
+    .chain-callee:hover {
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .tab-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .editor-select {
+      height: 24px !important;
+      padding: 0 20px 0 7px !important;
+      font-size: 11px !important;
+      border-radius: 4px !important;
+      background-position: right 6px center !important;
+      background-color: var(--bg-surface) !important;
+      color: var(--text-muted);
+    }
+
+    .editor-tab-btn {
+      height: 24px !important;
+      width: auto !important;
+      padding: 0 8px !important;
+      border: 1px solid var(--border-base);
+      background: var(--bg-elevated);
+      border-radius: 4px;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .editor-tab-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+
+    .vim-toggle {
+      min-width: 0;
+      height: 24px !important;
+      padding: 0 8px 0 5px !important;
+      gap: 4px;
+      border: 1px solid var(--border-base);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      opacity: 0.58;
+      filter: grayscale(1);
+      flex: 0 0 auto;
+    }
+    .vim-toggle:hover {
+      opacity: 0.82;
+    }
+    .btn-action.vim-toggle:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-muted);
+    }
+    .vim-toggle[aria-pressed="true"] {
+      border-color: #15803d;
+      background: rgba(22, 163, 74, 0.12);
+      color: #15803d;
+      opacity: 1;
+      filter: none;
+      box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.08);
+    }
+    .vim-toggle img {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      object-fit: contain;
+      filter: grayscale(1);
+    }
+    .vim-toggle[aria-pressed="true"] img {
+      filter: none;
+    }
+    .btn-action.vim-toggle[aria-pressed="true"]:hover:not(:disabled) {
+      background: rgba(22, 163, 74, 0.18);
+      color: #15803d;
+    }
+    .vim-toggle:focus-visible {
+      opacity: 1;
+      outline: 2px solid var(--accent-ptr);
+      outline-offset: 2px;
+    }
+
+    .btn-run {
+      background: #10b981 !important;
+      color: #ffffff !important;
+      font-weight: 600;
+      padding: 0 10px !important;
+      width: auto !important;
+      height: 24px !important;
+      border-radius: 4px;
+      gap: 5px;
+      display: inline-flex;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(16, 185, 129, 0.25);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-run:hover:not(:disabled) {
+      background: #059669 !important;
+    }
+
+    .btn-run:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .editor-content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .code-editor-wrapper {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+
+    .code-editor-wrapper .CodeMirror {
+      width: 100%; height: 100%;
+      background: var(--bg-surface); color: var(--text-main);
+      font: 12.5px/21px 'JetBrains Mono', monospace;
+    }
+    .code-editor-wrapper .CodeMirror-gutters { background: var(--bg-surface); border-right: 1px solid var(--border-subtle); }
+    .code-editor-wrapper .CodeMirror-linenumber { color: var(--text-faint); padding: 0 10px 0 8px; }
+    .code-editor-wrapper .CodeMirror-cursor { border-left-color: var(--text-main); }
+    .vim-mode-status {
+      height: 24px;
+      flex: 0 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 10px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+    }
+    .vim-mode-status[hidden] { display: none; }
+    .vim-mode-indicator {
+      color: var(--accent-alias);
+      font: 600 10px 'JetBrains Mono', monospace;
+      letter-spacing: 0.04em;
+      text-align: right;
+    }
+
+    /* TERMINAL & DIAGNOSTICS DRAWER */
+    .terminal-drawer {
+      border-top: 1px solid var(--border-base);
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: height 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      height: auto;
+      max-height: 55%;
+    }
+
+    .terminal-drawer.collapsed {
+      height: 28px;
+    }
+
+    .terminal-header {
+      height: 28px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .terminal-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .terminal-status-badge {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: var(--border-subtle);
+      color: var(--text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .terminal-status-badge.status-ready {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-muted);
+    }
+
+    .terminal-status-badge.status-running {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-ptr);
+    }
+
+    .terminal-status-badge.status-success {
+      background: rgba(16, 185, 129, 0.18);
+      color: #10b981;
+    }
+
+    .terminal-status-badge.status-error {
+      background: rgba(244, 63, 94, 0.18);
+      color: #f43f5e;
+    }
+
+    .terminal-status-badge.status-guardrail {
+      background: rgba(245, 158, 11, 0.18);
+      color: #f59e0b;
+    }
+
+    .terminal-actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .terminal-action-btn {
+      width: 20px !important;
+      height: 20px !important;
+      color: var(--text-faint);
+    }
+
+    .terminal-action-btn:hover {
+      color: var(--text-main);
+      background: var(--bg-hover);
+    }
+
+    .terminal-body {
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      line-height: 18px;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+    }
+
+    .terminal-drawer.collapsed .terminal-body {
+      display: none;
+    }
+
+    .terminal-empty-msg {
+      color: var(--text-faint);
+      font-style: italic;
+    }
+
+    .guardrail-alert {
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.06);
+      border-radius: 5px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+    }
+
+    .guardrail-alert-title {
+      font-weight: 700;
+      color: #f59e0b;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .guardrail-alert-body {
+      color: var(--text-main);
+      line-height: 17px;
+    }
+
+    .compiler-error-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #f43f5e;
+    }
+
+    .compiler-badge {
+      background: rgba(244, 63, 94, 0.15);
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+    }
+
+    .terminal-diag-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 8px 0;
+    }
+
+    .terminal-diag-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(244, 63, 94, 0.08);
+      border-left: 3px solid #f43f5e;
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    .terminal-diag-item:hover {
+      background: rgba(244, 63, 94, 0.16);
+    }
+
+    .terminal-diag-item.is-warning {
+      background: rgba(245, 158, 11, 0.08);
+      border-left-color: #f59e0b;
+    }
+
+    .terminal-diag-item.is-warning:hover {
+      background: rgba(245, 158, 11, 0.16);
+    }
+
+    .diag-loc {
+      color: var(--accent-ptr);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .diag-sev {
+      font-weight: 700;
+      color: #f43f5e;
+    }
+
+    .terminal-diag-item.is-warning .diag-sev {
+      color: #f59e0b;
+    }
+
+    .diag-text {
+      color: var(--text-main);
+    }
+
+    .exec-success {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #10b981;
+    }
+
+    .success-line strong {
+      color: var(--text-main);
+    }
+
+    .success-tip {
+      color: var(--text-muted);
+      font-size: 10.5px;
+      margin-top: 4px;
+    }
+
+    .code-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 21px;
+      font-feature-settings: "cv01" 1, "cv02" 1, "zero" 1, "tnum" 1;
+      scroll-behavior: smooth;
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      position: relative;
+      transition: background 0.1s ease;
+    }
+
+    /* LÍNEA ACTIVA (DONDE ESTÁ EL CPU AHORA MISMO) */
+    .code-row.active {
+      background: var(--line-active-bg);
+    }
+
+    .code-row.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--line-active-border);
+    }
+
+    /* SITIO DE LLAMADA (CALL SITE: QUIÉN INVOCÓ ESTA FUNCIÓN) */
+    .code-row.call-site {
+      background: rgba(251, 191, 36, 0.07);
+    }
+
+    .code-row.call-site::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #fbbf24;
+    }
+
+    .code-row.function-foldable {
+      cursor: pointer;
+    }
+
+    .code-row.function-foldable:hover {
+      background: var(--bg-hover);
+    }
+
+    .code-row.function-foldable[aria-disabled="true"] {
+      cursor: not-allowed;
+    }
+
+    .code-row.function-foldable:focus-visible {
+      outline: 1px solid var(--border-focus);
+      outline-offset: -1px;
+    }
+
+    .function-fold-marker {
+      position: absolute;
+      left: 3px;
+      color: var(--text-faint);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+    }
+
+    .fold-summary {
+      margin-left: 8px;
+      color: var(--text-faint);
+      font-size: 11px;
+      font-style: italic;
+    }
+
+    .code-row.jump-pulse {
+      animation: jumpPulse 0.8s ease-out;
+    }
+
+    @keyframes jumpPulse {
+      0% { background: rgba(251, 191, 36, 0.28); }
+      100% { background: rgba(251, 191, 36, 0.07); }
+    }
+
+    /* INDICADORES COMPACTOS DE LÍNEA (ALTO RENDIMIENTO ESPACIAL) */
+    .row-tag {
+      margin-left: auto;
+      font-size: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 1px 5px;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      user-select: none;
+      line-height: 14px;
+    }
+
+    .tag-active {
+      color: var(--accent-ptr);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 8px;
+      padding: 0 4px;
+    }
+
+    .tag-caller {
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .tag-caller:hover {
+      background: rgba(251, 191, 36, 0.22);
+    }
+
+    .row-num {
+      width: 30px;
+      color: var(--text-faint);
+      text-align: right;
+      padding-right: 14px;
+      user-select: none;
+      font-size: 11px;
+    }
+
+    .row-txt {
+      white-space: pre;
+      color: var(--text-main);
+    }
+
+    /* SINTAXIS C11 */
+    .k-kw { color: #f43f5e; font-weight: 500; }
+    .k-typ { color: #38bdf8; }
+    .k-fn { color: #c084fc; font-weight: 500; }
+    .k-num { color: #fbbf24; }
+    .k-cm { color: var(--text-faint); font-style: italic; }
+    .k-str { color: #34d399; }
+    .stepper-hub[hidden] { display: none; }
+
+    /* 2. MITAD DERECHA: MEMORIA (60% ANCHO, DIVIDIDO EN STACK ARRIBA Y HEAP ABAJO) */
+    /* [REGION: CSS_MEMORY_COLUMN] */
+    .memory-column {
+      width: 60%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+    }
+
+    /* En ventana partida, deja de comprimir código y memoria en dos columnas.
+       La memoria ocupa el ancho completo para conservar espacio para sus nodos y flechas. */
+    @media (max-width: 1200px) {
+      .workspace {
+        flex-direction: column;
+      }
+
+      .editor-pane {
+        width: 100%;
+        height: 40%;
+        flex: 0 0 40%;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-base);
+      }
+
+      .memory-column {
+        width: 100%;
+        height: 60%;
+        flex: 1 1 60%;
+        min-height: 0;
+      }
+    }
+
+    body.doubly-scenario .section-stack { height: 36%; flex: 0 0 36%; }
+    body.doubly-scenario .section-heap { height: 64%; flex: 1 1 64%; }
+    body.doubly-scenario .section-heap { overflow-x: auto; }
+
+    /* CAPA SVG GLOBAL DE FLECHAS EN LA COLUMNA DE MEMORIA */
+    /* [REGION: CSS_SVG_ARROWS] */
+    #svg-arrows {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .arrow-halo {
+      fill: none;
+      stroke: var(--bg-canvas);
+      stroke-width: 6.5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+      transition: stroke 0.15s ease;
+    }
+
+    .arrow-line {
+      fill: none;
+      stroke: var(--arrow-color);
+      stroke-width: 2px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: stroke;
+      cursor: pointer;
+      transition: stroke 0.15s ease, stroke-width 0.15s ease, opacity 0.15s ease;
+    }
+
+    .arrow-head {
+      fill: var(--arrow-color);
+      stroke: none;
+      pointer-events: fill;
+      cursor: pointer;
+      transition: fill 0.15s ease, opacity 0.15s ease;
+    }
+
+    .arrow-pin {
+      fill: var(--accent-ptr);
+      transition: fill 0.15s ease, r 0.15s ease, opacity 0.15s ease;
+    }
+
+    /* CLASES SEMÁNTICAS POR PUNTERO */
+    path.arrow-line, path.arrow-halo {
+      fill: none !important;
+    }
+    polygon.arrow-head, circle.arrow-pin {
+      stroke: none !important;
+    }
+
+    .ptr-head {
+      stroke: var(--color-ptr-head) !important;
+      color: var(--color-ptr-head) !important;
+    }
+    polygon.ptr-head, circle.ptr-head {
+      fill: var(--color-ptr-head) !important;
+    }
+
+    .ptr-headref {
+      stroke: var(--color-ptr-headref) !important;
+      color: var(--color-ptr-headref) !important;
+    }
+    polygon.ptr-headref, circle.ptr-headref {
+      fill: var(--color-ptr-headref) !important;
+    }
+
+    .ptr-newnode {
+      stroke: var(--color-ptr-newnode) !important;
+      color: var(--color-ptr-newnode) !important;
+    }
+    polygon.ptr-newnode, circle.ptr-newnode {
+      fill: var(--color-ptr-newnode) !important;
+    }
+
+    .ptr-next {
+      stroke: var(--color-ptr-next) !important;
+      color: var(--color-ptr-next) !important;
+    }
+    .ptr-prev {
+      stroke: var(--color-ptr-prev) !important;
+      color: var(--color-ptr-prev) !important;
+    }
+    .ptr-tail {
+      stroke: var(--color-ptr-tail) !important;
+      color: var(--color-ptr-tail) !important;
+    }
+    polygon.ptr-next, circle.ptr-next {
+      fill: var(--color-ptr-next) !important;
+    }
+
+    /* AISLAMIENTO INTERACTIVO EN HOVER (DIMMING DE FLECHAS NO ACTIVAS) */
+    #svg-arrows.has-active .arrow-line:not(.highlighted),
+    #svg-arrows.has-active .arrow-head:not(.highlighted),
+    #svg-arrows.has-active .arrow-pin:not(.highlighted) {
+      opacity: 0.12 !important;
+    }
+
+    .arrow-line.highlighted {
+      stroke-width: 3px !important;
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    .arrow-head.highlighted {
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    .arrow-pin.highlighted {
+      opacity: 1 !important;
+      r: 4px !important;
+    }
+
+    /* SECCIÓN ARRIBA: STACK (48% ALTURA) */
+    /* [REGION: CSS_STACK] */
+    .section-stack {
+      height: 48%;
+      border-bottom: 1px solid var(--border-base);
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* SECCIÓN ABAJO: HEAP (52% ALTURA) */
+    /* [REGION: CSS_HEAP] */
+    .section-heap {
+      height: 52%;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* Guía única por sección, alineada con el primer bloque de memoria. */
+    .memory-guide {
+      position: absolute;
+      top: 0;
+      left: 8px;
+      width: 44px;
+      z-index: 7;
+      pointer-events: none;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+    }
+
+    .memory-guide span {
+      position: absolute;
+      right: 0;
+      transform: translateY(-50%);
+      white-space: nowrap;
+    }
+
+    .memory-guide span::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      width: 4px;
+      border-top: 1px solid var(--border-base);
+    }
+
+    .section-stack .grid-container,
+    .section-heap .grid-container {
+      margin-left: 52px;
+    }
+
+    body.easy-mode-off .section-stack .grid-container,
+    body.easy-mode-off .section-heap .grid-container {
+      margin-left: 0;
+    }
+
+    .section-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-base);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 8;
+      background: var(--bg-canvas);
+    }
+
+    .section-heading {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-heading::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .section-stack .section-heading::before { background: var(--accent-ptr); }
+    .section-heap .section-heading::before { background: var(--accent-heap); }
+
+    .section-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-faint);
+    }
+
+    .grid-container {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      flex: 1;
+    }
+
+    /* MARCO STACK (FRAME BOX CON ANIMACIONES DE CICLO DE VIDA) */
+    .frame-box {
+      border: 1px solid var(--border-base);
+      background: var(--bg-surface);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      z-index: 6;
+    }
+
+    /* ANIMACIÓN DE SALIDA DE ÁMBITO (LEAVE / RET EN LÍNEA 8 '}') */
+    .frame-box.is-exiting {
+      border: 1px dashed rgba(251, 113, 133, 0.55) !important;
+      background: rgba(251, 113, 133, 0.04) !important;
+      animation: frameExitingPulse 1.4s ease-in-out infinite;
+    }
+
+    .frame-box.is-exiting .frame-content {
+      opacity: 0.52;
+      filter: grayscale(0.2);
+    }
+
+    @keyframes frameExitingPulse {
+      0%, 100% {
+        border-color: rgba(251, 113, 133, 0.55);
+        box-shadow: 0 0 10px rgba(251, 113, 133, 0.15);
+      }
+      50% {
+        border-color: rgba(251, 113, 133, 0.2);
+        box-shadow: none;
+      }
+    }
+
+    /* REACTIVACIÓN DE MARCO AL VOLVER DEL RETORNO */
+    .frame-box.is-resumed {
+      animation: frameResumeGlow 0.55s ease-out;
+    }
+
+    @keyframes frameResumeGlow {
+      0% {
+        border-color: var(--accent-ptr);
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+      }
+      100% {
+        border-color: var(--border-base);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+    }
+
+    .frame-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .frame-badge {
+      font-size: 9px;
+      color: var(--text-faint);
+      border: 1px solid var(--border-base);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .frame-badge.is-caller {
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.4);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .frame-badge.is-active {
+      color: var(--accent-ptr);
+      border-color: rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .frame-badge.is-exiting {
+      color: var(--accent-warn);
+      border-color: rgba(251, 113, 133, 0.5);
+      background: rgba(251, 113, 133, 0.12);
+    }
+
+    .frame-content {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       ARQUITECTURA DE 3 ZONAS: CASILLERO DE REGISTRO
+       ZONA 1: DIRECCIÓN DE VARIABLE (& 0x...) + TAMAÑO SEGÚN TIPO
+       ZONA 2: VALOR INTERNO (TABULAR, ALTO CONTRASTE)
+       ZONA 3: LISTA DINÁMICA DE ALIASES (CHIPS ESTILO TERMINAL)
+       ========================================================================== */
+    /* [REGION: CSS_CELL_REGISTERS] */
+    .cell-register {
+      width: 114px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-base);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-cell);
+      transition: all 0.12s ease;
+      cursor: default;
+    }
+
+    .cell-register:hover {
+      border-color: var(--accent-ptr);
+      transform: translateY(-1px);
+    }
+
+    .cell-register.is-highlighted {
+      border-color: var(--accent-ptr) !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3) !important;
+    }
+
+    /* ZONA 1 (ARRIBA) */
+    .tier-addr {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 500;
+      padding: 3px 6px;
+      background: var(--bg-header-bar);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.02em;
+    }
+
+    .addr-hex {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .addr-bytes {
+      color: var(--text-faint);
+      font-size: 8px;
+    }
+
+    /* ZONA 2 (MEDIO) */
+    .tier-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-main);
+      padding: 7px 4px;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-feature-settings: "cv01" 1, "cv02" 1, "zero" 1, "tnum" 1;
+      position: relative;
+    }
+
+    .tier-val.is-ptr {
+      color: var(--accent-ptr);
+    }
+
+    .tier-val.is-ptr::before {
+      content: '●';
+      font-size: 5px;
+      position: absolute;
+      left: 7px;
+      opacity: 0.85;
+    }
+
+    .tier-val.is-ptr.ptr-color-head { color: var(--color-ptr-head); }
+    .tier-val.is-ptr.ptr-color-head::before { color: var(--color-ptr-head); }
+
+    .tier-val.is-ptr.ptr-color-headref { color: var(--color-ptr-headref); }
+    .tier-val.is-ptr.ptr-color-headref::before { color: var(--color-ptr-headref); }
+
+    .tier-val.is-ptr.ptr-color-newnode { color: var(--color-ptr-newnode); }
+    .tier-val.is-ptr.ptr-color-newnode::before { color: var(--color-ptr-newnode); }
+    .tier-val.is-ptr.ptr-color-tail { color: var(--color-ptr-tail); }
+    .tier-val.is-ptr.ptr-color-tail::before { color: var(--color-ptr-tail); }
+
+    .field-dat.is-ptr.ptr-color-next { color: var(--color-ptr-next); }
+    .field-dat.is-ptr.ptr-color-prev { color: var(--color-ptr-prev); }
+    .field-dat.is-null { color: var(--text-faint); }
+    .field-dat.is-uninitialized { color: var(--text-faint); font-style: italic; }
+
+    .tier-val.is-null {
+      color: var(--text-faint);
+      font-size: 11px;
+    }
+
+    /* ZONA 3 (ABAJO) */
+    .tier-aliases {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--accent-alias);
+      background: var(--accent-alias-bg);
+      border-top: 1px solid var(--border-subtle);
+      padding: 3px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 48px;
+      overflow-y: auto;
+    }
+
+    .alias-badge {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       ARQUITECTURA DE 3 ZONAS: NODO DINÁMICO EN HEAP (16 BYTES)
+       ========================================================================== */
+    /* [REGION: CSS_HEAP_NODES] */
+    .node-chunk {
+      width: 216px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-base);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-cell);
+      transition: all 0.12s ease;
+      cursor: default;
+      position: relative;
+      z-index: 6;
+    }
+
+    .node-chunk.is-doubly { width: 206px; flex: 0 0 206px; }
+    body.doubly-scenario .section-heap .grid-container {
+      flex-wrap: nowrap;
+      gap: 18px;
+      min-width: max-content;
+      overflow-x: visible;
+      overflow-y: visible;
+      padding-bottom: 6px;
+    }
+
+    .node-chunk:hover {
+      border-color: var(--accent-heap);
+      transform: translateY(-1px);
+    }
+
+    .node-chunk.is-highlighted {
+      border-color: var(--accent-heap) !important;
+      box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.3) !important;
+    }
+
+    .node-chunk.is-leak {
+      border-color: var(--accent-warn);
+      background: var(--accent-warn-bg);
+      box-shadow: 0 0 0 1px var(--accent-warn-border);
+    }
+
+    /* ZONA 1 NODO (ARRIBA: DIRECCIÓN FÍSICA BASE + TIPO STRUCT) */
+    .chunk-top {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 500;
+      padding: 4px 8px;
+      background: var(--bg-header-bar);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.02em;
+    }
+
+    .chunk-top.leak-top {
+      color: var(--accent-warn);
+      font-weight: 600;
+    }
+
+    /* ZONA 2 NODO (MEDIO: CAMPOS STRUCT Y OFFSETS) */
+    .chunk-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      align-items: stretch;
+      background: transparent;
+    }
+
+    .node-chunk.is-doubly .chunk-fields {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+      padding: 3px;
+    }
+
+    .field-slot {
+      min-width: 0;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-base);
+      border-radius: 4px;
+      transition: all 0.12s ease;
+    }
+
+    .field-slot:hover {
+      border-color: var(--accent-heap);
+      box-shadow: 0 0 6px rgba(192, 132, 252, 0.2);
+    }
+
+    .field-slot[title] { cursor: help; }
+    .field-slot[title]:focus-visible { outline: 1px solid var(--border-focus); outline-offset: -2px; }
+
+    /* Cabecera del campo */
+    .field-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 5px;
+      background: var(--bg-header-bar);
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.2;
+    }
+
+    .field-lbl {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Cuerpo del campo: Valor prominente */
+    .field-val-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      min-height: 28px;
+    }
+
+    .field-dat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      font-feature-settings: "cv01" 1, "cv02" 1, "zero" 1, "tnum" 1;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .field-dat.is-ptr {
+      color: var(--accent-heap);
+      letter-spacing: 0.02em;
+    }
+
+    .field-dat.is-ptr.ptr-color-next { color: var(--color-ptr-next); }
+    .field-dat.is-ptr.ptr-color-prev { color: var(--color-ptr-prev); }
+    .field-dat.is-null {
+      color: var(--text-faint);
+      font-weight: 500;
+      opacity: 0.75;
+    }
+
+    /* ZONA 3 NODO (ABAJO: ALIASES Y DESREFERENCIAS) */
+    .chunk-object-aliases {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding: 4px 6px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--accent-alias-bg);
+      color: var(--accent-alias);
+      font: 9px 'JetBrains Mono', monospace;
+      min-height: 24px;
+      align-items: center;
+    }
+
+    .chunk-object-aliases .alias-badge {
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: var(--accent-alias);
+      font-weight: 500;
+    }
+
+    :root[data-theme="clean-light"] .chunk-object-aliases .alias-badge {
+      background: rgba(5, 150, 105, 0.08);
+      border-color: rgba(5, 150, 105, 0.2);
+    }
+
+    .node-chunk.is-leak .chunk-object-aliases {
+      color: var(--accent-warn);
+      background: transparent;
+      font-weight: 600;
+    }
+
+    .node-chunk.is-leak .chunk-object-aliases .alias-badge {
+      background: var(--accent-warn-bg);
+      border-color: var(--accent-warn-border);
+      color: var(--accent-warn);
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- TOP COMMAND BAR -->
+  <header>
+    <div class="brand-group">
+      <div class="brand-mark">M</div>
+      <span class="brand-name">MemoryVisualizer</span>
+    </div>
+
+    <!-- CONTROLES STEPPER CENTRALES -->
+    <div class="stepper-hub">
+      <div class="stepper-bar">
+        <button class="btn-action" id="btn-first" title="Reiniciar ejecución (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 0 0-14.8-4.3L3 9"></path>
+            <path d="M3 4v5h5"></path>
+            <path d="M4 13a8 8 0 0 0 14.8 4.3L21 15"></path>
+            <path d="M21 20v-5h-5"></path>
+          </svg>
+        </button>
+        <button class="btn-action" id="btn-prev" title="Paso anterior (←)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="14 18 8 12 14 6"></polyline>
+          </svg>
+        </button>
+        <div class="step-display">
+          <span id="step-lbl">Paso</span>
+          <strong id="step-cur">0</strong><span class="step-sep">/</span><span id="step-tot">15</span>
+        </div>
+        <button class="btn-action" id="btn-next" title="Paso siguiente (→ / Espacio)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="10 18 16 12 10 6"></polyline>
+          </svg>
+        </button>
+      </div>
+      <button class="btn-action function-skip-toggle" id="btn-skip-functions" type="button" aria-pressed="false">
+        <span id="skip-functions-label">Omitir funciones</span>
+      </button>
+    </div>
+
+    <!-- SELECTORES DE CONTROL (IDIOMA, MODO DE MEMORIA Y TEMA) -->
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <button class="btn-action easy-mode-toggle" id="btn-easy-mode" type="button" aria-label="Ocultar guía y flechas" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="easy-icon-rays" d="M12 1.5v2m-7.1.9 1.4 1.4M2.5 11h2m15 0h2m-4.3-7.2-1.4 1.4"></path>
+          <path class="easy-icon-bulb" d="M8 14.2a6 6 0 1 1 8 0c-.8.7-1 1.5-1 2.8H9c0-1.3-.2-2.1-1-2.8Z"></path>
+          <path d="M9 17h6m-5 3h4"></path>
+        </svg>
+      </button>
+      <div class="theme-picker" id="lang-picker">
+        <button id="lang-select" class="theme-select icon-select" type="button" title="Idioma / Language" aria-label="Idioma / Language" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
+          </svg>
+        </button>
+        <div class="theme-picker-menu" id="lang-menu" role="menu" hidden>
+          <button class="theme-option lang-option" type="button" role="menuitemradio" data-lang="es" aria-checked="true">Español</button>
+          <button class="theme-option lang-option" type="button" role="menuitemradio" data-lang="en" aria-checked="false">English</button>
+        </div>
+      </div>
+      <select id="addr-mode-select" class="theme-select" title="Formato de direcciones de memoria">
+        <option value="segmented">Pedagógico (S100 / H100)</option>
+        <option value="human-hex">Hex Corto (0x7038 / 0x2010)</option>
+      </select>
+      <div class="theme-picker" id="theme-picker">
+        <button id="theme-select" class="theme-select icon-select" type="button" title="Tema visual" aria-label="Tema visual" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.7 1.7 0 0 1 1.2-2.9H18a3 3 0 0 0 3-3c0-4.8-4-8.7-9-8.7Z"></path>
+            <circle cx="7.5" cy="11" r=".8" fill="currentColor"></circle>
+            <circle cx="10" cy="7.5" r=".8" fill="currentColor"></circle>
+            <circle cx="14.5" cy="7.5" r=".8" fill="currentColor"></circle>
+            <circle cx="17" cy="11" r=".8" fill="currentColor"></circle>
+          </svg>
+        </button>
+        <div class="theme-picker-menu" id="theme-menu" role="menu" hidden>
+          <button class="theme-option" type="button" role="menuitemradio" data-theme="tokyo-night" aria-checked="true">Tokyo Night</button>
+          <button class="theme-option" type="button" role="menuitemradio" data-theme="dark-pro" aria-checked="false">Dark Pro</button>
+          <button class="theme-option" type="button" role="menuitemradio" data-theme="clean-light" aria-checked="false">Blanco Puro</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <!-- [REGION: HTML_WORKSPACE] -->
+  <div class="workspace">
+
+    <!-- 1. MITAD IZQUIERDA: EDITOR DE CÓDIGO (100% ALTURA) -->
+    <div class="editor-pane">
+      <div class="tab-header">
+        <div class="tab-left">
+          <div class="call-chain" id="call-chain">
+            <span class="chain-callee">main()</span>
+          </div>
+        </div>
+        <div class="tab-right">
+          <select id="code-lang-select" class="theme-select editor-select" title="Compilador (C11 / C++17)">
+            <option value="auto">Auto (C/C++)</option>
+            <option value="c">C (C11)</option>
+            <option value="cpp">C++ (C++17)</option>
+          </select>
+          <button class="btn-action editor-tab-btn" id="btn-toggle-edit" title="Alternar entre modo visualizador y edición" aria-label="Modo edición">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:13px;height:13px;">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            <span class="btn-text" id="toggle-edit-label">Editar</span>
+          </button>
+          <button class="btn-action editor-tab-btn vim-toggle" id="btn-toggle-vim" title="Activar modo Vim" aria-label="Activar modo Vim" aria-pressed="false">
+            <img src="assets/vim-logo.svg" alt="" aria-hidden="true">
+            <span id="vim-toggle-label">Vim</span>
+          </button>
+          <button class="btn-action btn-run" id="btn-run-code" title="Compilar y ejecutar en vivo (Ctrl+Enter)">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:11px;height:11px;">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span class="btn-text">Ejecutar</span>
+          </button>
+          <span id="line-indicator">Ln 10</span>
+        </div>
+      </div>
+      <div class="editor-content-area">
+        <div class="code-body" id="code-container">
+          <!-- Renderizado dinámicamente -->
+        </div>
+        <div class="code-editor-wrapper" id="code-editor-wrapper" style="display: none;">
+          <textarea id="code-editor-input" class="code-editor-textarea" spellcheck="false" placeholder="// Escribe código C o C++ aquí..."></textarea>
+        </div>
+      </div>
+      <div class="vim-mode-status" id="vim-mode-status" role="status" aria-live="polite" hidden>
+        <span class="vim-mode-indicator" id="vim-mode-indicator"></span>
+      </div>
+      <!-- TERMINAL & DIAGNOSTICS DRAWER -->
+      <div id="terminal-drawer" class="terminal-drawer collapsed">
+        <div class="terminal-header" id="terminal-header">
+          <div class="terminal-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+            <span id="terminal-title-text">Terminal &amp; Diagnósticos</span>
+            <span class="terminal-status-badge status-ready" id="terminal-status-badge">Listo</span>
+          </div>
+          <div class="terminal-actions">
+            <button class="btn-action terminal-action-btn" id="btn-terminal-clear" title="Limpiar terminal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" style="width:12px;height:12px;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+            </button>
+            <button class="btn-action terminal-action-btn" id="btn-terminal-toggle" title="Minimizar / Expandir terminal">
+              <svg id="terminal-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" style="width:12px;height:12px;">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="terminal-body" id="terminal-output">
+          <div class="terminal-empty-msg">Sin mensajes de compilación. Presiona "Ejecutar" (Ctrl+Enter) para compilar y trazar en vivo.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. MITAD DERECHA: MEMORIA (ARRIBA STACK, ABAJO HEAP) -->
+    <div class="memory-column" id="memory-column">
+      
+      <!-- CAPA SVG GLOBAL DE FLECHAS EN LA COLUMNA DE MEMORIA -->
+      <svg id="svg-arrows">
+        <g id="arrows-group"></g>
+      </svg>
+
+      <!-- ARRIBA: STACK (MARCOS DE EJECUCIÓN) -->
+      <div class="section-stack">
+        <div class="section-titlebar">
+          <span class="section-heading" id="stack-heading">Stack</span>
+          <span class="section-meta" id="stack-summary">0 marcos · LIFO</span>
+        </div>
+        <div class="memory-guide" id="stack-memory-guide" aria-hidden="true">
+          <span data-zone="address">Dirección</span>
+          <span data-zone="content">Contenido</span>
+          <span data-zone="aliases">Alias</span>
+        </div>
+        <div class="grid-container" id="stack-grid">
+          <!-- Inyectado dinámicamente -->
+        </div>
+      </div>
+
+      <!-- ABAJO: HEAP (MEMORIA DINÁMICA) -->
+      <div class="section-heap">
+        <div class="section-titlebar">
+          <span class="section-heading" id="heap-heading">Heap</span>
+          <span class="section-meta" id="heap-summary">0 bloques · Asignación dinámica</span>
+        </div>
+        <div class="memory-guide" id="heap-memory-guide" aria-hidden="true">
+          <span data-zone="address">Dirección</span>
+          <span data-zone="content">Contenido</span>
+          <span data-zone="aliases">Alias</span>
+        </div>
+        <div class="grid-container" id="heap-grid">
+          <!-- Inyectado dinámicamente -->
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    /* ==========================================================================
+       LÍNEAS EXACTAS DE CÓDIGO
+       ========================================================================== */
+    // [REGION: JS_CODE_LINES]
+    let CODE_LINES = [];
+    let FOLDABLE_FUNCTIONS = [];
+
+    /* ==========================================================================
+       SISTEMA DE INTERNACIONALIZACIÓN (ESPAÑOL / ENGLISH)
+       ========================================================================== */
+    // [REGION: JS_I18N]
+    const I18N = {
+      es: {
+        page_title: "MemoryVisualizer · Trazador de Memoria Física (C/C++ x86_64)",
+        btn_first_title: "Reiniciar ejecución (R)",
+        btn_prev_title: "Paso anterior (←)",
+        btn_next_title: "Paso siguiente (→ / Espacio)",
+        skip_functions_label: "Omitir funciones",
+        skip_functions_enable: "Activar: avanzar y retroceder saltará los pasos internos de cada función",
+        skip_functions_disable: "Desactivar el salto y volver a recorrer las funciones paso a paso",
+        fold_expand_title: (name) => `Expandir ${name} para recorrer sus pasos`,
+        fold_collapse_title: (name) => `Contraer el cuerpo de ${name}`,
+        fold_finish_first: (name) => `Termina de recorrer ${name} antes de contraerla`,
+        fold_summary: (count) => `… ${count} líneas`,
+        easy_mode_hide: "Ocultar guía y flechas",
+        easy_mode_show: "Mostrar guía y flechas",
+        step_label: "Paso",
+        addr_mode_title: "Formato de direcciones de memoria",
+        addr_human_hex: "Hex Corto (0x7038 / 0x2010)",
+        addr_segmented: "Pedagógico (S100 / H100)",
+        theme_title: "Tema visual",
+        theme_tokyo: "Tokyo Night",
+        theme_dark: "Dark Pro",
+        theme_light: "Blanco Puro",
+        lang_title: "Idioma / Language",
+        code_compiler_title: "Compilador (C11 / C++17)",
+        edit_button_title: "Alternar entre el editor y el visualizador",
+        edit_label: "Editar",
+        view_label: "Visualizar",
+        vim_enable_title: "Activar modo Vim",
+        vim_disable_title: "Desactivar modo Vim",
+        vim_label: "Vim",
+        vim_modes: { normal: "NORMAL", insert: "INSERTAR", visual: "VISUAL", replace: "REEMPLAZAR" },
+        run_title: "Compilar y ejecutar en vivo (Ctrl+Enter)",
+        run_label: "Ejecutar",
+        run_running: "Ejecutando...",
+        code_placeholder: "// Escribe código C o C++ aquí...",
+        terminal_title: "Terminal y diagnósticos",
+        terminal_clear_title: "Limpiar terminal",
+        terminal_minimize_title: "Minimizar terminal",
+        terminal_expand_title: "Expandir terminal",
+        terminal_empty: 'Sin mensajes de compilación. Presiona "Ejecutar" (Ctrl+Enter) para compilar y trazar en vivo.',
+        terminal_cleared: 'Terminal limpia. Presiona "Ejecutar" (Ctrl+Enter) para compilar y trazar.',
+        status_ready: "Listo",
+        status_code_empty: "Código vacío",
+        status_guardrail: "Regla pedagógica",
+        status_running: "Compilando...",
+        status_compile_error: "Error de compilación",
+        status_success: "Éxito",
+        status_network_error: "Error de red",
+        code_empty_message: "El código fuente está vacío. Escribe un programa con una función main().",
+        guardrail_title: "Restricción pedagógica de estructura",
+        guardrail_body: "El visualizador está optimizado para listas enlazadas autorreferenciales: un único struct con punteros. Las estructuras compuestas o anidadas no están soportadas en este escenario.",
+        guardrail_unclosed: "La definición de la estructura no está cerrada; falta '}'.",
+        guardrail_infinite_loop: "No se permiten bucles sin una condición de salida (por ejemplo, while (1) o for (;;)).",
+        compile_failure: "Falló la compilación:",
+        diagnostic_error: "error",
+        diagnostic_warning: "aviso",
+        diagnostic_note: "nota",
+        network_error_message: "No se pudo conectar con el servidor local.",
+        success_compiled: (lang) => `✓ Compilación exitosa con ${lang}.`,
+        success_steps: (count) => `✓ ${count} pasos de ejecución capturados.`,
+        success_addresses: (count) => `✓ ${count} direcciones mapeadas a la notación didáctica.`,
+        success_tip: "Listo para recorrer la ejecución paso a paso.",
+        tag_active_title: "Línea en ejecución",
+        tag_caller_title: (line) => `Llamador: Línea ${line} (Click para enfocar)`,
+        chain_caller_title: (line) => `Ir a llamador (Ln ${line})`,
+        chain_callee_title: (line) => `Volver a ejecución (Ln ${line})`,
+        stack_heading: "Pila",
+        stack_summary: (frames) => `${frames} marco${frames !== 1 ? 's' : ''}`,
+        heap_heading: "Montículo",
+        memory_guide_address: "Dirección",
+        memory_guide_content: "Valor",
+        memory_guide_aliases: "Alias",
+        member_address_tooltip: (member, address, offset, access) => `${member} (offset ${offset}) · dir: ${address}${access ? ' · acceso: ' + access : ''}`,
+        member_uninitialized: "Sin inicializar; contenido indeterminado",
+        heap_summary_normal: (blocks) => `${blocks} bloque${blocks !== 1 ? 's' : ''}`,
+        heap_summary_leak: (blocks) => `${blocks} bloque${blocks !== 1 ? 's' : ''}`,
+        badge_waiting: "En pausa",
+        badge_exiting: "Finalizando",
+        badge_active: "En ejecución",
+        leak_alias: "(0 referencias vivas)"
+      },
+      en: {
+        page_title: "MemoryVisualizer · Physical Memory Tracer (C/C++ x86_64)",
+        btn_first_title: "Restart execution (R)",
+        btn_prev_title: "Previous step (←)",
+        btn_next_title: "Next step (→ / Space)",
+        skip_functions_label: "Skip functions",
+        skip_functions_enable: "Enable: next and previous will skip each function's internal steps",
+        skip_functions_disable: "Disable skipping and step through functions again",
+        fold_expand_title: (name) => `Expand ${name} to step through it`,
+        fold_collapse_title: (name) => `Collapse the body of ${name}`,
+        fold_finish_first: (name) => `Finish stepping through ${name} before collapsing it`,
+        fold_summary: (count) => `… ${count} lines`,
+        easy_mode_hide: "Hide guide and arrows",
+        easy_mode_show: "Show guide and arrows",
+        step_label: "Step",
+        addr_mode_title: "Memory address format",
+        addr_human_hex: "Short Hex (0x7038 / 0x2010)",
+        addr_segmented: "Pedagogical (S100 / H100)",
+        theme_title: "Visual theme",
+        theme_tokyo: "Tokyo Night",
+        theme_dark: "Dark Pro",
+        theme_light: "Clean Light",
+        lang_title: "Language / Idioma",
+        code_compiler_title: "Compiler (C11 / C++17)",
+        edit_button_title: "Switch between the editor and visualizer",
+        edit_label: "Edit",
+        view_label: "Visualize",
+        vim_enable_title: "Enable Vim mode",
+        vim_disable_title: "Disable Vim mode",
+        vim_label: "Vim",
+        vim_modes: { normal: "NORMAL", insert: "INSERT", visual: "VISUAL", replace: "REPLACE" },
+        run_title: "Compile and run (Ctrl+Enter)",
+        run_label: "Run",
+        run_running: "Running...",
+        code_placeholder: "// Write C or C++ code here...",
+        terminal_title: "Terminal & Diagnostics",
+        terminal_clear_title: "Clear terminal",
+        terminal_minimize_title: "Minimize terminal",
+        terminal_expand_title: "Expand terminal",
+        terminal_empty: 'No compilation messages. Press "Run" (Ctrl+Enter) to compile and trace execution.',
+        terminal_cleared: 'Terminal cleared. Press "Run" (Ctrl+Enter) to compile and trace.',
+        status_ready: "Ready",
+        status_code_empty: "Empty code",
+        status_guardrail: "Pedagogical rule",
+        status_running: "Compiling...",
+        status_compile_error: "Compilation error",
+        status_success: "Success",
+        status_network_error: "Network error",
+        code_empty_message: "The source code is empty. Write a program with a main() function.",
+        guardrail_title: "Unsupported structure",
+        guardrail_body: "The visualizer is designed for self-referential linked lists: one struct with pointers. Nested or composite structures are not supported in this learning scenario.",
+        guardrail_unclosed: "The structure definition is not closed; a '}' is missing.",
+        guardrail_infinite_loop: "Loops without an exit condition are not allowed (for example, while (1) or for (;;)).",
+        compile_failure: "Compilation failed:",
+        diagnostic_error: "error",
+        diagnostic_warning: "warning",
+        diagnostic_note: "note",
+        network_error_message: "Could not connect to the local server.",
+        success_compiled: (lang) => `✓ Compilation succeeded with ${lang}.`,
+        success_steps: (count) => `✓ Captured ${count} execution steps.`,
+        success_addresses: (count) => `✓ Mapped ${count} addresses to the learning notation.`,
+        success_tip: "Ready to step through the execution.",
+        tag_active_title: "Executing line",
+        tag_caller_title: (line) => `Caller: Line ${line} (Click to focus)`,
+        chain_caller_title: (line) => `Go to caller (Ln ${line})`,
+        chain_callee_title: (line) => `Return to execution (Ln ${line})`,
+        stack_heading: "Stack",
+        stack_summary: (frames) => `${frames} frame${frames !== 1 ? 's' : ''}`,
+        heap_heading: "Heap",
+        memory_guide_address: "Address",
+        memory_guide_content: "Value",
+        memory_guide_aliases: "Aliases",
+        member_address_tooltip: (member, address, offset, access) => `${member} (offset ${offset}) · addr: ${address}${access ? ' · access: ' + access : ''}`,
+        member_uninitialized: "Uninitialized; indeterminate contents",
+        heap_summary_normal: (blocks) => `${blocks} block${blocks !== 1 ? 's' : ''}`,
+        heap_summary_leak: (blocks) => `${blocks} block${blocks !== 1 ? 's' : ''}`,
+        badge_waiting: "Paused",
+        badge_exiting: "Exiting",
+        badge_active: "Executing",
+        leak_alias: "(0 live references)"
+      }
+    };
+
+    let currentLang = "es";
+    let easyMode = true;
+    let heapLayoutToken = 0;
+    let terminalStatusClass = "ready";
+    let terminalStatusKey = "status_ready";
+    let terminalView = { type: "empty" };
+    let vimModeName = "normal";
+
+    /* ==========================================================================
+       EJECUCIÓN ESTRICTA LÍNEA POR LÍNEA (16 PASOS SECUENCIALES BILINGÜES)
+       ========================================================================== */
+    // [REGION: JS_EXECUTION_STEPS]
+    let EXECUTION_STEPS = [{ line: 0, stack: [], heap: [], arrows: [] }];
+
+    /* ==========================================================================
+       MAPA DE DIRECCIONES MULTIMODO (HEX CORTO Y SEGMENTADO S/H)
+       ========================================================================== */
+    // [REGION: JS_ADDR_MAP]
+    const ADDR_MAP = {
+      "0x0": { "human-hex": "0x0", "segmented": "0x0" },
+      "NULL": { "human-hex": "0x0", "segmented": "NULL" }
+    };
+
+    const NODE_MEMBER_OFFSETS = { data: 0, next: 8 };
+
+    let currentAddrMode = "segmented"; // Modo por defecto: Pedagógico S100 / H100 sin dos puntos
+
+    // [REGION: JS_FORMAT_ADDR]
+    function formatAddr(rawAddr) {
+      if (!rawAddr) return rawAddr;
+      if (ADDR_MAP[rawAddr] && ADDR_MAP[rawAddr][currentAddrMode]) {
+        return ADDR_MAP[rawAddr][currentAddrMode];
+      }
+      return rawAddr;
+    }
+
+    function formatMemberAddr(nodeAddr, offset) {
+      const rawAddr = `0x${(Number.parseInt(nodeAddr, 16) + offset).toString(16)}`;
+      return formatAddr(rawAddr);
+    }
+
+    function memberAccessAliases(aliases, member, compact = false) {
+      if (!aliases || !Array.isArray(aliases)) return [];
+      const usableAliases = aliases.filter(alias => alias && alias !== "LEAK_REF");
+      if (!usableAliases.length) return [];
+
+      const memberExpressions = usableAliases.map(alias => {
+        let base = alias;
+        if (base.startsWith("*(") && base.endsWith(")")) {
+          base = base.slice(2, -1);
+        } else if (base.startsWith("*")) {
+          base = base.slice(1);
+        }
+        return `${base}->${member}`;
+      });
+
+      const uniqueExpressions = [...new Set(memberExpressions)];
+      uniqueExpressions.sort((a, b) => {
+        const arrowsA = (a.match(/->/g) || []).length;
+        const arrowsB = (b.match(/->/g) || []).length;
+        if (arrowsA !== arrowsB) return arrowsA - arrowsB;
+        if (a.length !== b.length) return a.length - b.length;
+        return a.localeCompare(b);
+      });
+
+      return uniqueExpressions;
+    }
+
+    let currentStep = 0;
+    let skipFunctionSteps = false;
+    const expandedFunctions = new Set();
+
+    /* ==========================================================================
+       RENDERIZADO DE CÓDIGO (CON AUTO-SCROLL Y CALL SITE COMPACTO)
+       ========================================================================== */
+    // [REGION: JS_RENDER_CODE]
+    function renderCode(activeLine, callSiteLine, scrollActive = true) {
+      const dict = I18N[currentLang] || I18N.es;
+      const container = document.getElementById("code-container");
+      container.innerHTML = CODE_LINES.map((line, idx) => {
+        const lineNo = idx + 1;
+        const containingFunction = FOLDABLE_FUNCTIONS.find(fn => lineNo > fn.start && lineNo <= fn.end);
+        if (skipFunctionSteps && containingFunction && !expandedFunctions.has(containingFunction.name)) return "";
+
+        const foldRegion = skipFunctionSteps ? FOLDABLE_FUNCTIONS.find(fn => lineNo === fn.start) : null;
+        const isCollapsed = foldRegion && !expandedFunctions.has(foldRegion.name);
+        const isActive = (lineNo === activeLine);
+        const activeInsideFold = foldRegion && activeLine > foldRegion.start && activeLine <= foldRegion.end;
+        const isCaller = (lineNo === callSiteLine);
+        const formatted = escapeHtml(line)
+          .replace(/\b(struct|void|int|return)\b/g, '<span class="k-kw">$1</span>')
+          .replace(/\b(Node)\b/g, '<span class="k-typ">$1</span>')
+          .replace(/\b(Push|malloc|sizeof)\b/g, '<span class="k-fn">$1</span>')
+          .replace(/\b(NULL)\b/g, '<span class="k-kw">$1</span>')
+          .replace(/\b(\d+)\b/g, '<span class="k-num">$1</span>')
+          .replace(/(\/\/.*$)/g, '<span class="k-cm">$1</span>');
+
+        let tagHtml = '';
+        if (isActive) {
+          tagHtml = `<span class="row-tag tag-active" title="${dict.tag_active_title}">▶</span>`;
+        } else if (isCaller) {
+          tagHtml = `<span class="row-tag tag-caller" title="${dict.tag_caller_title(lineNo)}" onclick="jumpToLine(${lineNo})">↳ :${lineNo}</span>`;
+        }
+
+        let rowClass = 'code-row';
+        if (isActive) rowClass += ' active';
+        else if (isCaller) rowClass += ' call-site';
+        if (foldRegion) rowClass += ' function-foldable';
+
+        const foldAttrs = foldRegion
+          ? `data-fold-function="${foldRegion.name}" role="button" tabindex="0" aria-expanded="${!isCollapsed}" aria-disabled="${Boolean(activeInsideFold)}" title="${activeInsideFold ? dict.fold_finish_first(foldRegion.name) : isCollapsed ? dict.fold_expand_title(foldRegion.name) : dict.fold_collapse_title(foldRegion.name)}"`
+          : '';
+        const foldMarker = foldRegion
+          ? `<span class="function-fold-marker" aria-hidden="true">${isCollapsed ? '›' : '⌄'}</span>`
+          : '';
+        const foldSummary = isCollapsed
+          ? `<span class="fold-summary">${dict.fold_summary(foldRegion.end - foldRegion.start)}</span>`
+          : '';
+
+        return `
+          <div class="${rowClass}" id="code-row-${lineNo}" data-line="${lineNo}" ${foldAttrs}>
+            ${foldMarker}
+            <span class="row-num">${lineNo}</span>
+            <span class="row-txt">${formatted}</span>
+            ${foldSummary}
+            ${tagHtml}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll("[data-fold-function]").forEach((row) => {
+        const toggle = () => toggleFunctionFold(row.dataset.foldFunction);
+        row.addEventListener("click", toggle);
+        row.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          event.stopPropagation();
+          toggle();
+        });
+      });
+
+      // AUTO-SCROLL SUAVE: Centra automáticamente la línea en ejecución (soporte para funciones grandes)
+      const visibleLine = activeLine ?? callSiteLine;
+      const activeEl = document.getElementById(`code-row-${visibleLine}`);
+      if (activeEl && scrollActive) {
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function toggleFunctionFold(name) {
+      const region = FOLDABLE_FUNCTIONS.find(fn => fn.name === name);
+      if (!skipFunctionSteps || !region) return;
+      const activeLine = getActiveCodeLine(EXECUTION_STEPS[currentStep]);
+      if (expandedFunctions.has(name)) {
+        if (activeLine > region.start && activeLine <= region.end) return;
+        expandedFunctions.delete(name);
+      } else {
+        expandedFunctions.add(name);
+      }
+      renderCode(activeLine, EXECUTION_STEPS[currentStep].callSite, false);
+    }
+
+    // SALTO SUAVE A CUALQUIER LÍNEA (LLAMADOR, CALLEE O DIAGNÓSTICO)
+    function jumpToLine(lineNo) {
+      if (!lineNo || lineNo < 1) return;
+      const editorWrapper = document.getElementById("code-editor-wrapper");
+      if (editorWrapper && editorWrapper.style.display !== "none" && codeMirrorEditor) {
+        const target = Math.min(lineNo - 1, codeMirrorEditor.lineCount() - 1);
+        codeMirrorEditor.focus();
+        codeMirrorEditor.setSelection({ line: target, ch: 0 }, { line: target, ch: codeMirrorEditor.getLine(target).length });
+        codeMirrorEditor.scrollIntoView({ line: target, ch: 0 }, 80);
+        return;
+      }
+
+      const el = document.getElementById(`code-row-${lineNo}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('jump-pulse');
+        setTimeout(() => el.classList.remove('jump-pulse'), 850);
+      }
+    }
+
+    function getActiveCodeLine(step) {
+      if (step.isCallEntry) return null;
+      return step.afterCall ?? step.line;
+    }
+
+    function updateMemoryGuide(guideId, blockSelector, zoneSelectors) {
+      const guide = document.getElementById(guideId);
+      const section = guide?.parentElement;
+      const block = section?.querySelector(blockSelector);
+      if (!guide || !section || !block) {
+        if (guide) guide.hidden = true;
+        return;
+      }
+
+      guide.hidden = !easyMode;
+      const sectionTop = section.getBoundingClientRect().top;
+      guide.querySelectorAll("[data-zone]").forEach((label) => {
+        const zone = block.querySelector(zoneSelectors[label.dataset.zone]);
+        if (!zone) return;
+        const rect = zone.getBoundingClientRect();
+        label.style.top = `${rect.top + rect.height / 2 - sectionTop + section.scrollTop}px`;
+      });
+    }
+
+    function updateMemoryGuides() {
+      const dict = I18N[currentLang] || I18N.es;
+      document.querySelectorAll(".memory-guide [data-zone]").forEach((label) => {
+        const textKey = {
+          address: "memory_guide_address",
+          content: "memory_guide_content",
+          aliases: "memory_guide_aliases"
+        }[label.dataset.zone];
+        label.textContent = dict[textKey];
+      });
+
+      updateMemoryGuide("stack-memory-guide", ".cell-register", {
+        address: ".tier-addr",
+        content: ".tier-val",
+        aliases: ".tier-aliases"
+      });
+      updateMemoryGuide("heap-memory-guide", ".node-chunk", {
+        address: ".chunk-top",
+        content: ".chunk-fields",
+        aliases: ".chunk-object-aliases"
+      });
+    }
+
+    function orderHeapByConnections(heapBlocks, stackFrames) {
+      const addressOrder = heapBlocks.slice().sort((a, b) => Number.parseInt(a.addr, 16) - Number.parseInt(b.addr, 16));
+      const byAddress = new Map(addressOrder.map(block => [block.addr, block]));
+      const ordered = [];
+      const visited = new Set();
+
+      const follow = (address) => {
+        while (byAddress.has(address) && !visited.has(address)) {
+          const block = byAddress.get(address);
+          visited.add(address);
+          ordered.push(block);
+          address = block.next;
+        }
+      };
+
+      stackFrames.forEach(frame => frame.cells.forEach(cell => {
+        if (cell.isPtr) follow(cell.val);
+      }));
+      // Si una lista queda sin referencias vivas (por ejemplo, head = NULL),
+      // conserva el orden que ya trae el estado en vez de reordenarla por dirección.
+      heapBlocks.forEach(block => follow(block.addr));
+      return ordered;
+    }
+
+    function renderHeapBlocks(grid, blocks, animateOrder) {
+      const dict = I18N[currentLang] || I18N.es;
+      const existing = new Map([...grid.children].map(block => [block.id, block]));
+      const oldOrder = [...existing.keys()];
+      const oldRects = new Map([...existing].map(([id, block]) => [id, block.getBoundingClientRect()]));
+      const orderChanged = oldOrder.some((id, index) => id !== blocks[index]?.id) || oldOrder.length !== blocks.length;
+      const token = ++heapLayoutToken;
+
+      existing.forEach(block => {
+        block.getAnimations().forEach(animation => animation.cancel());
+        block.style.transition = "";
+        block.style.translate = "";
+      });
+
+      const fragment = document.createDocumentFragment();
+      blocks.forEach(b => {
+        let block = existing.get(b.id);
+        if (!block) {
+          block = document.createElement("div");
+          block.id = b.id;
+        }
+        const members = b.members || [
+          { name: "data", offset: NODE_MEMBER_OFFSETS.data, value: b.data },
+          { name: "next", offset: NODE_MEMBER_OFFSETS.next, value: b.next, isPtr: true, isNull: b.isNullNext, ptrClass: "ptr-color-next" }
+        ];
+        const isDoubly = b.isDoubly || (members.length === 3 && members.filter(member => member.isPtr).length >= 2);
+        block.className = `node-chunk ${isDoubly ? 'is-doubly' : ''} ${b.isLeak ? 'is-leak' : ''}`;
+        block.innerHTML = `
+          <div class="chunk-top ${b.isLeak ? 'leak-top' : ''}">
+            <span class="addr-hex">${formatAddr(b.addr)}</span>
+            <span class="addr-bytes">${String(b.size ?? '').replace(/\s+/g, '')}</span>
+          </div>
+          <div class="chunk-fields">
+            ${members.map(member => {
+              const memberAddress = formatMemberAddr(b.addr, member.offset);
+              const accessList = memberAccessAliases(b.aliases, member.name);
+              const visibleAccessList = accessList.filter(a => (a.match(/->/g) || []).length <= 2).slice(0, 2);
+              const accessText = accessList.length ? accessList.join(', ') : '';
+              const isInitialized = member.isInitialized !== false;
+              const memberTooltip = dict.member_address_tooltip(member.name, memberAddress, `+${member.offset}B`, accessText)
+                + (isInitialized ? '' : ` · ${dict.member_uninitialized}`);
+              const memberDisplayVal = !isInitialized ? '?' : (member.isNull ? 'NULL' : (member.isPtr ? formatAddr(member.value) : member.value));
+              return `
+                <div class="field-slot field-slot-${member.name}" id="${b.id}-${member.name}" role="group" tabindex="0" aria-label="${memberTooltip}" title="${memberTooltip}">
+                  <div class="field-meta">
+                    <span class="field-lbl">${member.name}</span>
+                  </div>
+                  <div class="field-val-container">
+                    <span class="field-dat ${member.isPtr ? `is-ptr ${member.ptrClass || ''}` : ''} ${isInitialized && member.isNull ? 'is-null' : ''} ${isInitialized ? '' : 'is-uninitialized'}">${memberDisplayVal}</span>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+          <div class="chunk-object-aliases" title="${b.aliases.join(', ')}">
+            ${b.aliases.slice(0, 2).map(alias => {
+              const aliasDisplay = alias === "LEAK_REF" ? dict.leak_alias : alias;
+              return `<span class="alias-badge">${aliasDisplay}</span>`;
+            }).join('')}
+          </div>
+        `;
+        fragment.appendChild(block);
+      });
+      grid.replaceChildren(fragment);
+
+      if (!animateOrder || !orderChanged || !oldRects.size || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+
+      const moving = [];
+      [...grid.children].forEach(block => {
+        const first = oldRects.get(block.id);
+        if (!first) return;
+        const last = block.getBoundingClientRect();
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+        block.style.transition = "none";
+        block.style.translate = `${dx}px ${dy}px`;
+        block.getBoundingClientRect();
+        moving.push(block);
+      });
+      if (!moving.length) return false;
+
+      requestAnimationFrame(() => {
+        if (token !== heapLayoutToken) return;
+        moving.forEach(block => {
+          block.style.transition = "translate 380ms cubic-bezier(0.2, 0.7, 0.2, 1)";
+          block.style.translate = "0px 0px";
+        });
+        const followMovement = () => {
+          if (token !== heapLayoutToken) return;
+          updateMemoryGuides();
+          renderArrows(EXECUTION_STEPS[currentStep].arrows);
+          if (moving.some(block => block.getAnimations().some(animation => animation.playState === "running"))) {
+            requestAnimationFrame(followMovement);
+          } else {
+            moving.forEach(block => {
+              block.style.transition = "";
+              block.style.translate = "";
+            });
+          }
+        };
+        requestAnimationFrame(followMovement);
+      });
+      return true;
+    }
+
+    /* ==========================================================================
+       RENDERIZADO DE PASO
+       ========================================================================== */
+    // [REGION: JS_RENDER_STEP]
+    function renderStep(idx) {
+      const s = EXECUTION_STEPS[idx];
+      const dict = I18N[currentLang] || I18N.es;
+      const activeCodeLine = getActiveCodeLine(s);
+      const navigableSteps = getNavigableStepIndices();
+      const stepPosition = Math.max(0, navigableSteps.indexOf(idx));
+
+      document.getElementById("step-cur").textContent = stepPosition;
+      document.getElementById("step-tot").textContent = navigableSteps.length - 1;
+      document.getElementById("line-indicator").textContent = activeCodeLine > 0 ? `Ln ${activeCodeLine}` : `Ln ${s.line}`;
+
+      document.getElementById("btn-prev").disabled = (stepPosition === 0);
+      document.getElementById("btn-next").disabled = (stepPosition === navigableSteps.length - 1);
+
+      // Breadcrumb dinámico e interactivo
+      const chainEl = document.getElementById("call-chain");
+      if (chainEl) {
+        if (s.callSite) {
+          chainEl.innerHTML = `
+            <span class="chain-caller" title="${dict.chain_caller_title(s.callSite)}" onclick="jumpToLine(${s.callSite})">main():${s.callSite}</span>
+            <span class="chain-arrow">↳</span>
+            <span class="chain-callee" title="${dict.chain_callee_title(s.line)}" onclick="jumpToLine(${s.line})">Push()</span>
+          `;
+        } else {
+          chainEl.innerHTML = `<span class="chain-callee" onclick="jumpToLine(${s.line})">main()</span>`;
+        }
+      }
+
+      renderCode(activeCodeLine, s.callSite);
+
+      // 1. RENDERIZAR STACK (CON ESTADOS CLAROS Y AUTO-EXPLICATIVOS)
+      const prevStep = idx > 0 ? EXECUTION_STEPS[idx - 1] : null;
+      const justResumed = prevStep && prevStep.isExiting && !s.callSite;
+
+      const sg = document.getElementById("stack-grid");
+      sg.innerHTML = s.stack.map(frame => {
+        let badgeText = dict.badge_active;
+        let badgeClass = "is-active";
+        let frameExtraClass = "";
+
+        if (s.callSite) {
+          if (frame.frame.includes("Push")) {
+            if (s.isExiting || frame.isExiting) {
+              badgeText = dict.badge_exiting;
+              badgeClass = "is-exiting";
+              frameExtraClass = "is-exiting";
+            } else {
+              badgeText = dict.badge_active;
+              badgeClass = "is-active";
+            }
+          } else if (frame.frame.includes("main")) {
+            badgeText = dict.badge_waiting;
+            badgeClass = "is-caller";
+          }
+        } else if (justResumed && frame.frame.includes("main")) {
+          frameExtraClass = "is-resumed";
+          badgeText = dict.badge_active;
+          badgeClass = "is-active";
+        }
+
+        return `
+        <div class="frame-box ${frameExtraClass}">
+          <div class="frame-label">
+            <span>${frame.frame}</span>
+            <span class="frame-badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="frame-content">
+            ${frame.cells.map(c => `
+              <div class="cell-register" id="${c.id}">
+                <div class="tier-addr">
+                  <span class="addr-hex">${formatAddr(c.addr)}</span>
+                  <span class="addr-bytes">${c.bytes ?? 8}B</span>
+                </div>
+                <div class="tier-val ${c.isPtr ? 'is-ptr' : ''} ${c.isNull ? 'is-null' : ''} ${c.ptrClass || ''}">
+                  ${c.isPtr ? formatAddr(c.val) : c.val}
+                </div>
+                <div class="tier-aliases">
+                  ${c.aliases.map(a => {
+                    const aliasDisplay = (a === "LEAK_REF") ? dict.leak_alias : a;
+                    return `<span class="alias-badge">${aliasDisplay}</span>`;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      }).join('');
+      document.getElementById("stack-summary").textContent = dict.stack_summary(s.stack.length);
+
+      // 2. RENDERIZAR HEAP (3 ZONAS: DIR, CAMPOS, ALIASES)
+      const hg = document.getElementById("heap-grid");
+      const heapBlocks = easyMode
+        ? orderHeapByConnections(s.heap, s.stack)
+        : s.heap.slice().sort((a, b) => Number.parseInt(a.addr, 16) - Number.parseInt(b.addr, 16));
+      renderHeapBlocks(hg, heapBlocks, easyMode);
+      document.getElementById("heap-summary").textContent = s.isLeak ? dict.heap_summary_leak(s.heap.length) : dict.heap_summary_normal(s.heap.length);
+
+      requestAnimationFrame(() => {
+        updateMemoryGuides();
+        renderArrows(EXECUTION_STEPS[currentStep].arrows);
+        setupHoverInteractions();
+      });
+    }
+
+    /* ==========================================================================
+       RENDERIZADO DE FLECHAS BÉZIER SUAVES, HALOS OVERPASS Y ENTRADA VECTORIAL PRECISA
+       ========================================================================== */
+    // [REGION: JS_RENDER_ARROWS]
+    function renderArrows(arrowsList) {
+      const panel = document.getElementById("memory-column");
+      const panelRect = panel.getBoundingClientRect();
+      const g = document.getElementById("arrows-group");
+      const renderedArrowKeys = new Set();
+
+      function getDock(id, dock) {
+        const el = document.getElementById(id);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const xRel = r.left - panelRect.left + panel.scrollLeft;
+        const yRel = r.top - panelRect.top + panel.scrollTop;
+
+        // Puntos de atraque exterior exactos en el borde de cada elemento
+        if (dock === "top") return { x: xRel + r.width / 2, y: yRel };
+        if (dock === "top-left") return { x: xRel + Math.min(44, r.width * 0.28), y: yRel };
+        if (dock === "top-right") return { x: xRel + r.width - Math.min(44, r.width * 0.28), y: yRel };
+        if (dock === "bottom") return { x: xRel + r.width / 2, y: yRel + r.height };
+        if (dock === "bottom-left") return { x: xRel + Math.min(28, r.width * 0.25), y: yRel + r.height };
+        if (dock === "bottom-right") return { x: xRel + r.width - Math.min(28, r.width * 0.25), y: yRel + r.height };
+        if (dock === "left") {
+          const yOffset = (r.height > 40) ? Math.round(r.height * 0.58) : r.height / 2;
+          return { x: xRel, y: yRel + yOffset };
+        }
+        if (dock === "right") {
+          const yOffset = (r.height > 40) ? Math.round(r.height * 0.58) : r.height / 2;
+          return { x: xRel + r.width, y: yRel + yOffset };
+        }
+        if (dock === "left-lower") return { x: xRel, y: yRel + Math.round(r.height * 0.72) };
+        if (dock === "right-upper") return { x: xRel + r.width, y: yRel + Math.round(r.height * 0.44) };
+        return { x: xRel + r.width / 2, y: yRel + r.height / 2 };
+      }
+
+      function routeHeapArrow(a, arrowLength) {
+        const source = document.getElementById(a.from);
+        const target = document.getElementById(a.to);
+        const sourceBlock = source?.closest(".node-chunk");
+        const targetBlock = target?.closest(".node-chunk");
+        if (!sourceBlock || !targetBlock) return null;
+
+        const sourceRect = sourceBlock.getBoundingClientRect();
+        const targetRect = targetBlock.getBoundingClientRect();
+        const direction = targetRect.left + targetRect.width / 2 < sourceRect.left + sourceRect.width / 2 ? -1 : 1;
+
+        // En la lista doble, cada referencia usa su propio carril dentro del hueco:
+        // next viaja por arriba hacia la derecha y prev por abajo hacia la izquierda.
+        const memberName = a.from.slice(a.from.lastIndexOf("-") + 1).toLowerCase();
+        const isNext = a.colorClass === "ptr-next" || ["next", "siguiente"].includes(memberName);
+        const isPrev = a.colorClass === "ptr-prev" || ["prev", "previous", "anterior"].includes(memberName);
+        if ((isNext && direction > 0) || (isPrev && direction < 0)) {
+          const start = getDock(a.from, isNext ? "right-upper" : "left-lower");
+          const edgeX = (isNext ? targetRect.left : targetRect.right) - panelRect.left + panel.scrollLeft;
+          const end = { x: edgeX, y: start.y };
+          const gap = Math.abs(edgeX - start.x);
+          const blocked = [...document.querySelectorAll(".node-chunk")].some(block => {
+            if (block === sourceBlock || block === targetBlock) return false;
+            const r = block.getBoundingClientRect();
+            return r.right > Math.min(sourceRect.right, targetRect.right)
+              && r.left < Math.max(sourceRect.left, targetRect.left)
+              && r.bottom > panelRect.top + start.y - panel.scrollTop - 3
+              && r.top < panelRect.top + start.y - panel.scrollTop + 3;
+          });
+          if (gap > arrowLength && !blocked) {
+            return {
+              start,
+              end,
+              ux: direction,
+              uy: 0,
+              pathD: `M ${start.x} ${start.y} L ${end.x - direction * arrowLength} ${end.y}`
+            };
+          }
+        }
+
+        if (direction > 0 && isNext) {
+          const start = getDock(a.from, "right-upper");
+          const end = {
+            x: targetRect.left - panelRect.left + panel.scrollLeft,
+            y: start.y
+          };
+          const gap = targetRect.left - sourceRect.right;
+          const corridorY = panelRect.top + start.y - panel.scrollTop;
+          const blocked = [...document.querySelectorAll(".node-chunk")].some(block => {
+            if (block === sourceBlock || block === targetBlock) return false;
+            const r = block.getBoundingClientRect();
+            return r.right > sourceRect.right && r.left < targetRect.left && r.bottom > corridorY - 3 && r.top < corridorY + 3;
+          });
+
+          // Nodos vecinos a la derecha: línea horizontal desde el borde de next
+          // hasta el borde del nodo completo, siempre que el corredor esté libre.
+          if (gap > arrowLength && start.y >= targetRect.top - panelRect.top + panel.scrollTop && start.y <= targetRect.bottom - panelRect.top + panel.scrollTop && !blocked) {
+            return {
+              start,
+              end,
+              ux: 1,
+              uy: 0,
+              pathD: `M ${start.x} ${start.y} L ${end.x - arrowLength} ${end.y}`
+            };
+          }
+        }
+
+        if (direction < 0 && isNext) {
+          // El campo next queda en el lado opuesto al nodo destino: sale desde
+          // la referencia y rodea el nodo origen, sin atravesar su propio struct.
+          const start = getDock(a.from, "right");
+          const nodeRects = [...document.querySelectorAll(".node-chunk")].map(block => {
+            const r = block.getBoundingClientRect();
+            return {
+              top: r.top - panelRect.top + panel.scrollTop,
+              bottom: r.bottom - panelRect.top + panel.scrollTop
+            };
+          });
+          const panelTop = 8;
+          const panelBottom = panel.clientHeight - 8;
+          const laneBelow = Math.max(...nodeRects.map(r => r.bottom)) + 16;
+          const laneAbove = Math.min(...nodeRects.map(r => r.top)) - 16;
+          const heapTitle = document.querySelector(".section-heap .section-titlebar")?.getBoundingClientRect();
+          const titleBottom = heapTitle ? heapTitle.bottom - panelRect.top + panel.scrollTop : panelTop;
+          const useBottom = laneBelow <= panelBottom;
+          const laneY = useBottom
+            ? laneBelow
+            : Math.max(laneAbove, titleBottom + 8, panelTop);
+          const verticalSign = useBottom ? 1 : -1;
+          const approach = -verticalSign;
+          const end = getDock(a.to, useBottom ? "bottom" : "top");
+          const sourceRight = sourceRect.right - panelRect.left + panel.scrollLeft;
+          const exitX = sourceRight + 14;
+          const baseY = end.y - approach * arrowLength;
+          const corner = 10;
+          const pathD = [
+            `M ${start.x} ${start.y}`,
+            `C ${start.x + 8} ${start.y}, ${exitX} ${start.y}, ${exitX} ${start.y + verticalSign * corner}`,
+            `L ${exitX} ${laneY - verticalSign * corner}`,
+            `C ${exitX} ${laneY - verticalSign * 3}, ${exitX - 7} ${laneY}, ${exitX - corner} ${laneY}`,
+            `L ${end.x + corner} ${laneY}`,
+            `C ${end.x + 4} ${laneY}, ${end.x} ${laneY + approach * 4}, ${end.x} ${baseY}`
+          ].join(" ");
+          return { start, end, ux: 0, uy: approach, pathD };
+        }
+
+        const start = getDock(a.from, direction < 0 ? "left" : "right");
+        const end = getDock(a.to, direction < 0 ? "right" : "left");
+        const targetBaseX = end.x - direction * arrowLength;
+        const minX = Math.min(start.x, targetBaseX);
+        const maxX = Math.max(start.x, targetBaseX);
+        const blockers = [...document.querySelectorAll(".node-chunk")].filter(block => {
+          if (block === sourceBlock || block === targetBlock) return false;
+          const r = block.getBoundingClientRect();
+          const left = r.left - panelRect.left + panel.scrollLeft;
+          const right = r.right - panelRect.left + panel.scrollLeft;
+          const top = r.top - panelRect.top + panel.scrollTop;
+          const bottom = r.bottom - panelRect.top + panel.scrollTop;
+          return right > minX && left < maxX && bottom > Math.min(start.y, end.y) - 8 && top < Math.max(start.y, end.y) + 8;
+        });
+
+        const distance = Math.abs(targetBaseX - start.x);
+        let pathD;
+        if (blockers.length === 0) {
+          // Sin bloques entre origen y destino, usa el camino más corto y recto.
+          pathD = `M ${start.x} ${start.y} L ${targetBaseX} ${end.y}`;
+        } else {
+          // Si otro nodo tapa el corredor, usa un carril libre por encima o debajo.
+          const heapRect = document.querySelector(".section-heap")?.getBoundingClientRect();
+          const heapTop = heapRect ? heapRect.top - panelRect.top + panel.scrollTop : 0;
+          const heapBottom = heapRect ? heapRect.bottom - panelRect.top + panel.scrollTop : panel.clientHeight;
+          const blockRects = blockers.map(block => {
+            const r = block.getBoundingClientRect();
+            return {
+              left: r.left - panelRect.left + panel.scrollLeft,
+              right: r.right - panelRect.left + panel.scrollLeft,
+              top: r.top - panelRect.top + panel.scrollTop,
+              bottom: r.bottom - panelRect.top + panel.scrollTop
+            };
+          });
+          const candidates = [
+            Math.min(...blockRects.map(r => r.top)) - 10,
+            Math.max(...blockRects.map(r => r.bottom)) + 10
+          ].filter(y => y > heapTop + 32 && y < heapBottom - 8);
+          const allBlocks = [...document.querySelectorAll(".node-chunk")]
+            .filter(block => block !== sourceBlock && block !== targetBlock)
+            .map(block => {
+              const r = block.getBoundingClientRect();
+              return {
+                left: r.left - panelRect.left + panel.scrollLeft,
+                right: r.right - panelRect.left + panel.scrollLeft,
+                top: r.top - panelRect.top + panel.scrollTop,
+                bottom: r.bottom - panelRect.top + panel.scrollTop
+              };
+            });
+          let laneY = candidates.find(y => !allBlocks.some(r => r.right > minX && r.left < maxX && y > r.top - 6 && y < r.bottom + 6));
+          if (laneY === undefined) laneY = candidates[0] ?? (Math.min(...blockRects.map(r => r.top)) - 10);
+          const curve = Math.min(36, Math.max(12, distance * 0.25));
+          const middleX = (start.x + targetBaseX) / 2;
+          pathD = `M ${start.x} ${start.y} C ${start.x + direction * curve} ${start.y}, ${start.x + direction * curve} ${laneY}, ${middleX} ${laneY} C ${targetBaseX - direction * curve} ${laneY}, ${targetBaseX - direction * curve} ${end.y}, ${targetBaseX} ${end.y}`;
+        }
+
+        return { start, end, ux: direction, uy: 0, pathD };
+      }
+
+      arrowsList.forEach(a => {
+        let start = getDock(a.from, a.fromDock);
+        let end = getDock(a.to, a.toDock);
+        if (!start || !end) return;
+
+        let pathD = "";
+        let ux = 0, uy = 1; // Vector tangente unitario de llegada al destino
+        const arrowL = 7;
+        const arrowW = 6;
+
+        if (a.type === "bezier-down" || a.type === "smoothstep-down" || a.type === "curve") {
+          // De Stack a Heap: curva Bézier cúbica suave con despegue y aterrizaje verticales
+          ux = 0; uy = 1; // Llega estrictamente vertical hacia abajo
+          const targetY = end.y - arrowL;
+          const dy = targetY - start.y;
+          const dx = end.x - start.x;
+
+          if (Math.abs(dx) < 4) {
+            pathD = `M ${start.x} ${start.y} L ${end.x} ${targetY}`;
+          } else {
+            const cDist = Math.max(34, dy * 0.44);
+            const cp1x = start.x;
+            const cp1y = start.y + cDist;
+            const cp2x = end.x;
+            const cp2y = targetY - cDist;
+            pathD = `M ${start.x} ${start.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${end.x} ${targetY}`;
+          }
+        } else if (a.type === "bezier-horizontal" || a.type === "horizontal") {
+          const route = routeHeapArrow(a, arrowL);
+          if (route) {
+            ux = route.ux;
+            uy = route.uy;
+          }
+          if (route) {
+            start = route.start;
+            end = route.end;
+            pathD = route.pathD;
+          }
+        } else if (a.type === "bezier-left" || a.type === "direct-left") {
+          // De derecha a izquierda (ej: headRef en Push -> head en main)
+          ux = -1; uy = 0; // Llega horizontalmente hacia la izquierda
+          const targetX = end.x + arrowL;
+          const dx = start.x - targetX;
+          const dy = end.y - start.y;
+
+          if (Math.abs(dy) < 4) {
+            pathD = `M ${start.x} ${start.y} L ${targetX} ${end.y}`;
+          } else {
+            const cDist = Math.max(16, dx * 0.45);
+            const cp1x = start.x - cDist;
+            const cp1y = start.y;
+            const cp2x = targetX + cDist;
+            const cp2y = end.y;
+            pathD = `M ${start.x} ${start.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${targetX} ${end.y}`;
+          }
+        } else if (a.type === "bezier-arc-under" || a.type === "smoothstep-up" || a.type === "arc") {
+          // Bucle Bézier inferior suave por el canal inferior despejado
+          ux = 0; uy = -1; // Llega vertical hacia arriba
+          const targetY = end.y + arrowL;
+          const loopDepth = Math.max(start.y, targetY) + 24;
+          const cp1x = start.x;
+          const cp1y = loopDepth;
+          const cp2x = end.x;
+          const cp2y = loopDepth;
+          pathD = `M ${start.x} ${start.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${end.x} ${targetY}`;
+        }
+
+        // CÁLCULO VECTORIAL DEL POLÍGONO DE LA PUNTA (CERO GAP, 100% FUSIONADO)
+        const tipX = end.x;
+        const tipY = end.y;
+        const leftX = tipX - arrowL * ux + (arrowW / 2) * uy;
+        const leftY = tipY - arrowL * uy - (arrowW / 2) * ux;
+        const rightX = tipX - arrowL * ux - (arrowW / 2) * uy;
+        const rightY = tipY - arrowL * uy + (arrowW / 2) * ux;
+        const polyPoints = `${tipX},${tipY} ${leftX},${leftY} ${rightX},${rightY}`;
+
+        const arrowKey = `${a.from}->${a.to}`;
+        renderedArrowKeys.add(arrowKey);
+        let edge = [...g.children].find(element => element.dataset.arrowKey === arrowKey);
+        if (!edge) {
+          edge = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          edge.dataset.arrowKey = arrowKey;
+          edge.append(
+            document.createElementNS("http://www.w3.org/2000/svg", "path"),
+            document.createElementNS("http://www.w3.org/2000/svg", "circle"),
+            document.createElementNS("http://www.w3.org/2000/svg", "path"),
+            document.createElementNS("http://www.w3.org/2000/svg", "polygon")
+          );
+          g.appendChild(edge);
+        }
+        const [halo, circle, path, poly] = edge.children;
+
+        halo.setAttribute("d", pathD);
+        halo.setAttribute("class", "arrow-halo");
+        halo.setAttribute("data-from", a.from);
+        halo.setAttribute("data-to", a.to);
+
+        circle.setAttribute("cx", start.x);
+        circle.setAttribute("cy", start.y);
+        circle.setAttribute("r", "2.5");
+        circle.setAttribute("class", `arrow-pin ${a.colorClass || ''}`);
+        circle.setAttribute("data-from", a.from);
+        circle.setAttribute("data-to", a.to);
+
+        path.setAttribute("d", pathD);
+        path.setAttribute("class", `arrow-line ${a.colorClass || ''}`);
+        path.setAttribute("data-from", a.from);
+        path.setAttribute("data-to", a.to);
+
+        poly.setAttribute("points", polyPoints);
+        poly.setAttribute("class", `arrow-head ${a.colorClass || ''}`);
+        poly.setAttribute("data-from", a.from);
+        poly.setAttribute("data-to", a.to);
+      });
+
+      [...g.children].forEach(edge => {
+        if (!renderedArrowKeys.has(edge.dataset.arrowKey)) edge.remove();
+      });
+    }
+
+    /* ==========================================================================
+       HOVER INTERACTIVO (AISLAMIENTO CONCENTRADO: ILUMINA ACTIVA Y ATENÚA EL RESTO)
+       ========================================================================== */
+    // [REGION: JS_HOVER_INTERACTIONS]
+    function setupHoverInteractions() {
+      const svg = document.getElementById("svg-arrows");
+      const cells = document.querySelectorAll(".cell-register, .field-slot");
+
+      cells.forEach(c => {
+        c.addEventListener("mouseenter", () => {
+          const id = c.id;
+          const arrowsFrom = document.querySelectorAll(`[data-from="${id}"]`);
+          if (arrowsFrom.length > 0) {
+            svg.classList.add("has-active");
+            arrowsFrom.forEach(el => el.classList.add("highlighted"));
+            const targetId = arrowsFrom[0].getAttribute("data-to");
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) targetEl.classList.add("is-highlighted");
+          }
+        });
+        c.addEventListener("mouseleave", () => {
+          svg.classList.remove("has-active");
+          document.querySelectorAll(".highlighted").forEach(el => el.classList.remove("highlighted"));
+          document.querySelectorAll(".is-highlighted").forEach(el => el.classList.remove("is-highlighted"));
+        });
+      });
+
+      // Hover directamente sobre las líneas o puntas de flecha
+      const arrowLines = document.querySelectorAll(".arrow-line, .arrow-head");
+      arrowLines.forEach(al => {
+        if (al.dataset.hoverBound === "true") return;
+        al.dataset.hoverBound = "true";
+        al.addEventListener("mouseenter", () => {
+          const fromId = al.getAttribute("data-from");
+          const toId = al.getAttribute("data-to");
+          svg.classList.add("has-active");
+          document.querySelectorAll(`[data-from="${fromId}"]`).forEach(el => el.classList.add("highlighted"));
+          const fromEl = document.getElementById(fromId);
+          const toEl = document.getElementById(toId);
+          if (fromEl) fromEl.classList.add("is-highlighted");
+          if (toEl) toEl.classList.add("is-highlighted");
+        });
+        al.addEventListener("mouseleave", () => {
+          svg.classList.remove("has-active");
+          document.querySelectorAll(".highlighted").forEach(el => el.classList.remove("highlighted"));
+          document.querySelectorAll(".is-highlighted").forEach(el => el.classList.remove("is-highlighted"));
+        });
+      });
+    }
+
+    /* ==========================================================================
+       EVENTOS
+       ========================================================================== */
+    // [REGION: JS_EVENT_LISTENERS]
+    function stepTo(newStep) {
+      const navigableSteps = getNavigableStepIndices();
+      if (newStep >= 0 && newStep <= EXECUTION_STEPS.length - 1 && navigableSteps.includes(newStep)) {
+        currentStep = newStep;
+        renderStep(currentStep);
+      }
+    }
+
+    function getNavigableStepIndices() {
+      if (!skipFunctionSteps) return EXECUTION_STEPS.map((_, index) => index);
+
+      return EXECUTION_STEPS.reduce((indices, step, index) => {
+        const functionRegion = FOLDABLE_FUNCTIONS.find(fn => fn.callSites.includes(step.callSite));
+        const isFunctionBodyStep = functionRegion
+          && step.line > functionRegion.start
+          && step.line <= functionRegion.end;
+        if (!isFunctionBodyStep || expandedFunctions.has(functionRegion.name)) indices.push(index);
+        return indices;
+      }, []);
+    }
+
+    function stepForward() {
+      const navigableSteps = getNavigableStepIndices();
+      const currentPosition = navigableSteps.indexOf(currentStep);
+      if (currentPosition >= 0 && currentPosition < navigableSteps.length - 1) {
+        stepTo(navigableSteps[currentPosition + 1]);
+      }
+    }
+
+    function stepBackward() {
+      const navigableSteps = getNavigableStepIndices();
+      const currentPosition = navigableSteps.indexOf(currentStep);
+      if (currentPosition > 0) stepTo(navigableSteps[currentPosition - 1]);
+    }
+
+    // Botones del Stepper (Atrás y Adelante operan exclusivamente sobre la línea de código en memoria)
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      stepBackward();
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      stepForward();
+    });
+
+    document.getElementById("btn-skip-functions").addEventListener("click", () => {
+      skipFunctionSteps = !skipFunctionSteps;
+      expandedFunctions.clear();
+      if (skipFunctionSteps) {
+        const activeStep = EXECUTION_STEPS[currentStep];
+        const activeFunction = FOLDABLE_FUNCTIONS.find(fn =>
+          fn.callSites.includes(activeStep.callSite)
+          && activeStep.line > fn.start
+          && activeStep.line <= fn.end
+        );
+        if (activeFunction) {
+          const afterCall = EXECUTION_STEPS.findIndex((step, index) =>
+            index > currentStep && step.afterCall === activeStep.callSite
+          );
+          if (afterCall !== -1) currentStep = afterCall;
+        }
+      }
+      applyStaticTranslations();
+      renderStep(currentStep);
+    });
+
+
+    document.getElementById("btn-first").addEventListener("click", () => {
+      stepTo(0);
+    });
+
+    document.getElementById("btn-easy-mode").addEventListener("click", () => {
+      easyMode = !easyMode;
+      document.body.classList.toggle("easy-mode-off", !easyMode);
+      document.getElementById("svg-arrows").classList.toggle("arrows-hidden", !easyMode);
+      applyStaticTranslations();
+      renderStep(currentStep);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.target instanceof Element && e.target.closest("input, textarea, select, button, [contenteditable='true']")) return;
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        stepForward();
+      } else if (e.key === "ArrowLeft") {
+        stepBackward();
+      } else if (e.key === "r" || e.key === "R") {
+        stepTo(0);
+      }
+    });
+
+    // Gestión persistente de Idioma (multi-tier: localStorage + sessionStorage + DOM)
+    function applyStaticTranslations() {
+      const dict = I18N[currentLang] || I18N.es;
+      document.documentElement.setAttribute("lang", currentLang);
+      document.title = dict.page_title;
+
+      const btnFirst = document.getElementById("btn-first");
+      if (btnFirst) btnFirst.setAttribute("title", dict.btn_first_title);
+
+      const btnPrev = document.getElementById("btn-prev");
+      if (btnPrev) btnPrev.setAttribute("title", dict.btn_prev_title);
+
+      const btnNext = document.getElementById("btn-next");
+      if (btnNext) btnNext.setAttribute("title", dict.btn_next_title);
+
+      const skipFunctionsButton = document.getElementById("btn-skip-functions");
+      if (skipFunctionsButton) {
+        skipFunctionsButton.setAttribute("aria-pressed", String(skipFunctionSteps));
+        skipFunctionsButton.setAttribute("title", skipFunctionSteps ? dict.skip_functions_disable : dict.skip_functions_enable);
+      }
+      const skipFunctionsLabel = document.getElementById("skip-functions-label");
+      if (skipFunctionsLabel) skipFunctionsLabel.textContent = dict.skip_functions_label;
+
+
+      const easyModeButton = document.getElementById("btn-easy-mode");
+      if (easyModeButton) {
+        const actionLabel = easyMode ? dict.easy_mode_hide : dict.easy_mode_show;
+        easyModeButton.setAttribute("aria-label", actionLabel);
+        easyModeButton.setAttribute("title", actionLabel);
+        easyModeButton.setAttribute("aria-pressed", String(easyMode));
+      }
+
+      const stepLbl = document.getElementById("step-lbl");
+      if (stepLbl) stepLbl.textContent = dict.step_label;
+
+      const langSelect = document.getElementById("lang-select");
+      if (langSelect) {
+        langSelect.setAttribute("title", dict.lang_title);
+        langSelect.setAttribute("aria-label", dict.lang_title);
+        document.querySelectorAll(".lang-option").forEach((option) => {
+          option.setAttribute("aria-checked", String(option.dataset.lang === currentLang));
+        });
+      }
+
+      const addrSelect = document.getElementById("addr-mode-select");
+      if (addrSelect) {
+        addrSelect.setAttribute("title", dict.addr_mode_title);
+        if (addrSelect.options.length >= 2) {
+          addrSelect.options[0].textContent = dict.addr_segmented;
+          addrSelect.options[1].textContent = dict.addr_human_hex;
+        }
+      }
+
+      document.getElementById("btn-skip-functions").hidden = true;
+
+      const themeSelect = document.getElementById("theme-select");
+      if (themeSelect) {
+        const themeKey = document.documentElement.getAttribute("data-theme");
+        const labels = {
+          "tokyo-night": dict.theme_tokyo,
+          "dark-pro": dict.theme_dark,
+          "clean-light": dict.theme_light
+        };
+        const label = labels[themeKey] || dict.theme_tokyo;
+        themeSelect.setAttribute("title", `${dict.theme_title}: ${label}`);
+        themeSelect.setAttribute("aria-label", `${dict.theme_title}: ${label}`);
+        document.querySelectorAll(".theme-option").forEach((option) => {
+          const label = labels[option.dataset.theme];
+          if (label) option.textContent = label;
+        });
+      }
+
+      const stackHeading = document.getElementById("stack-heading");
+      if (stackHeading) stackHeading.textContent = dict.stack_heading;
+
+      const heapHeading = document.getElementById("heap-heading");
+      if (heapHeading) heapHeading.textContent = dict.heap_heading;
+
+      const compilerSelect = document.getElementById("code-lang-select");
+      if (compilerSelect) compilerSelect.title = dict.code_compiler_title;
+      const editorToggle = document.getElementById("btn-toggle-edit");
+      if (editorToggle) {
+        editorToggle.title = dict.edit_button_title;
+        editorToggle.setAttribute("aria-label", dict.edit_button_title);
+      }
+      const editorLabel = document.getElementById("toggle-edit-label");
+      if (editorLabel) editorLabel.textContent = editorCurrentMode === "edit" ? dict.view_label : dict.edit_label;
+      const vimButton = document.getElementById("btn-toggle-vim");
+      if (vimButton) {
+        vimButton.title = vimEnabled ? dict.vim_disable_title : dict.vim_enable_title;
+        vimButton.setAttribute("aria-label", vimButton.title);
+      }
+      const vimLabel = document.getElementById("vim-toggle-label");
+      if (vimLabel) vimLabel.textContent = dict.vim_label;
+      const vimIndicator = document.getElementById("vim-mode-indicator");
+      if (vimIndicator && vimEnabled) vimIndicator.textContent = dict.vim_modes[vimModeName] || dict.vim_modes.normal;
+      const runButton = document.getElementById("btn-run-code");
+      if (runButton) {
+        runButton.title = dict.run_title;
+        const runLabel = runButton.querySelector(".btn-text");
+        if (runLabel) runLabel.textContent = runButton.disabled ? dict.run_running : dict.run_label;
+      }
+      const codeInput = document.getElementById("code-editor-input");
+      if (codeInput) codeInput.placeholder = dict.code_placeholder;
+      const terminalTitle = document.getElementById("terminal-title-text");
+      if (terminalTitle) terminalTitle.textContent = dict.terminal_title;
+      const terminalClear = document.getElementById("btn-terminal-clear");
+      if (terminalClear) terminalClear.title = dict.terminal_clear_title;
+      const terminalToggle = document.getElementById("btn-terminal-toggle");
+      if (terminalToggle) terminalToggle.title = document.getElementById("terminal-drawer").classList.contains("collapsed") ? dict.terminal_expand_title : dict.terminal_minimize_title;
+      setStatusBadge(terminalStatusClass, terminalStatusKey);
+      renderTerminalMessage();
+
+
+    }
+
+    function getStoredLang() {
+      try {
+        return localStorage.getItem("memvis_lang") || sessionStorage.getItem("memvis_lang") || "es";
+      } catch (e) {
+        return "es";
+      }
+    }
+
+    function setLang(lang) {
+      if (!lang || !I18N[lang]) return;
+      currentLang = lang;
+      document.querySelectorAll(".lang-option").forEach((option) => {
+        option.setAttribute("aria-checked", String(option.dataset.lang === lang));
+      });
+      try {
+        localStorage.setItem("memvis_lang", lang);
+        sessionStorage.setItem("memvis_lang", lang);
+      } catch (e) {}
+      applyStaticTranslations();
+      renderStep(currentStep);
+    }
+
+    const langPicker = document.getElementById("lang-picker");
+    const langSelect = document.getElementById("lang-select");
+    const langMenu = document.getElementById("lang-menu");
+
+    function closeLangMenu() {
+      if (langMenu) langMenu.hidden = true;
+      if (langSelect) langSelect.setAttribute("aria-expanded", "false");
+    }
+
+    if (langPicker && langSelect && langMenu) {
+      langSelect.addEventListener("click", () => {
+        closeThemeMenu();
+        langMenu.hidden = !langMenu.hidden;
+        langSelect.setAttribute("aria-expanded", String(!langMenu.hidden));
+      });
+      langSelect.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeLangMenu();
+      });
+      langMenu.querySelectorAll(".lang-option").forEach((option) => {
+        option.addEventListener("click", () => {
+          setLang(option.dataset.lang);
+          closeLangMenu();
+        });
+      });
+      document.addEventListener("click", (e) => {
+        if (!langPicker.contains(e.target)) closeLangMenu();
+      });
+    }
+
+    // Gestión persistente de Tema (multi-tier: localStorage + sessionStorage + DOM)
+    function getStoredTheme() {
+      try {
+        return localStorage.getItem("memvis_theme") || sessionStorage.getItem("memvis_theme") || "tokyo-night";
+      } catch (e) {
+        return "tokyo-night";
+      }
+    }
+
+    function setTheme(theme) {
+      if (!["tokyo-night", "dark-pro", "clean-light"].includes(theme)) return;
+      document.documentElement.setAttribute("data-theme", theme);
+      const dict = I18N[currentLang] || I18N.es;
+      const labels = {
+        "tokyo-night": dict.theme_tokyo,
+        "dark-pro": dict.theme_dark,
+        "clean-light": dict.theme_light
+      };
+      const themeSelect = document.getElementById("theme-select");
+      if (themeSelect) {
+        const label = `${dict.theme_title}: ${labels[theme]}`;
+        themeSelect.setAttribute("title", label);
+        themeSelect.setAttribute("aria-label", label);
+      }
+      document.querySelectorAll(".theme-option").forEach((option) => {
+        option.setAttribute("aria-checked", String(option.dataset.theme === theme));
+      });
+      try {
+        localStorage.setItem("memvis_theme", theme);
+        sessionStorage.setItem("memvis_theme", theme);
+      } catch (e) {}
+      closeThemeMenu();
+      setTimeout(() => renderArrows(EXECUTION_STEPS[currentStep].arrows), 40);
+    }
+
+    const themePicker = document.getElementById("theme-picker");
+    const themeSelect = document.getElementById("theme-select");
+    const themeMenu = document.getElementById("theme-menu");
+
+    function closeThemeMenu() {
+      if (themeMenu) themeMenu.hidden = true;
+      if (themeSelect) themeSelect.setAttribute("aria-expanded", "false");
+    }
+
+    if (themePicker && themeSelect && themeMenu) {
+      themeSelect.addEventListener("click", (e) => {
+        if (e.detail === 0) return;
+        closeLangMenu();
+        themeMenu.hidden = !themeMenu.hidden;
+        themeSelect.setAttribute("aria-expanded", String(!themeMenu.hidden));
+      });
+      themeSelect.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeThemeMenu();
+        else if (e.key !== "Tab") e.preventDefault();
+      });
+      themeMenu.querySelectorAll(".theme-option").forEach((option) => {
+        option.addEventListener("click", (e) => {
+          if (e.detail === 0) return;
+          setTheme(option.dataset.theme);
+          themeSelect.blur();
+          option.blur();
+        });
+        option.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closeThemeMenu();
+            themeSelect.focus();
+          } else if (e.key !== "Tab") e.preventDefault();
+        });
+      });
+      document.addEventListener("click", (e) => {
+        if (!themePicker.contains(e.target)) closeThemeMenu();
+      });
+    }
+
+    // Gestión persistente de Notación de Memoria (multi-tier: localStorage + sessionStorage)
+    function getStoredAddrMode() {
+      try {
+        return localStorage.getItem("memvis_addr_mode") || sessionStorage.getItem("memvis_addr_mode") || "segmented";
+      } catch (e) {
+        return "segmented";
+      }
+    }
+
+    function setAddrMode(mode) {
+      if (!mode) return;
+      currentAddrMode = mode;
+      const addrSelect = document.getElementById("addr-mode-select");
+      if (addrSelect && addrSelect.value !== mode) {
+        addrSelect.value = mode;
+      }
+      try {
+        localStorage.setItem("memvis_addr_mode", mode);
+        sessionStorage.setItem("memvis_addr_mode", mode);
+      } catch (e) {}
+      renderStep(currentStep);
+    }
+
+    const addrSelect = document.getElementById("addr-mode-select");
+    if (addrSelect) {
+      addrSelect.addEventListener("change", (e) => {
+        setAddrMode(e.target.value);
+      });
+    }
+    /* ==========================================================================
+       GESTIÓN DE EDICIÓN, COMPILACIÓN, EJECUCIÓN Y TERMINAL EN VIVO
+       ========================================================================== */
+    function escapeHtml(text) {
+      if (typeof text !== "string") return "";
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function localizedGuardrailText(text, dict) {
+      if (text === window.MemoryGuardrails?.GUARDRAIL_ERROR_ES) return dict.guardrail_body;
+      if (text === "Estructura no cerrada (falta '}')") return dict.guardrail_unclosed;
+      if (text === "No se permiten bucles sin una condición de salida (por ejemplo, while (1) o for (;;)).") return dict.guardrail_infinite_loop;
+      return text || dict.guardrail_body;
+    }
+
+    function renderTerminalDiagnostics(diagnostics, dict, guardrail = false) {
+      if (!diagnostics?.length) return "";
+      return '<div class="terminal-diag-list">' + diagnostics.map((diagnostic) => {
+        const severity = diagnostic.severity === "warning" ? "warning" : diagnostic.severity === "note" ? "note" : "error";
+        const text = guardrail ? localizedGuardrailText(diagnostic.text, dict) : diagnostic.text;
+        return `<div class="terminal-diag-item ${severity === "warning" ? "is-warning" : "is-error"}" onclick="jumpToLine(${diagnostic.line})">
+          <span class="diag-loc">Ln ${diagnostic.line}:${diagnostic.column || 1}</span>
+          <span class="diag-sev">${dict[`diagnostic_${severity}`]}:</span>
+          <span class="diag-text">${escapeHtml(text)}</span>
+        </div>`;
+      }).join("") + "</div>";
+    }
+
+    function renderTerminalMessage() {
+      const output = document.getElementById("terminal-output");
+      if (!output) return;
+      const dict = I18N[currentLang] || I18N.es;
+      const diagnostics = renderTerminalDiagnostics(terminalView.diagnostics, dict, terminalView.type === "guardrail");
+
+      if (terminalView.type === "empty" || terminalView.type === "cleared") {
+        output.innerHTML = `<div class="terminal-empty-msg">${dict[terminalView.type === "empty" ? "terminal_empty" : "terminal_cleared"]}</div>`;
+      } else if (terminalView.type === "code-empty") {
+        output.innerHTML = `<div class="terminal-msg compiler-error"><div class="compiler-error-header">${dict.code_empty_message}</div></div>`;
+      } else if (terminalView.type === "guardrail") {
+        output.innerHTML = `<div class="terminal-msg guardrail-alert">
+          <div class="guardrail-alert-title">${dict.guardrail_title}</div>
+          <div class="guardrail-alert-body">${escapeHtml(localizedGuardrailText(terminalView.message, dict))}</div>
+          ${diagnostics}
+        </div>`;
+      } else if (terminalView.type === "compile-error") {
+        output.innerHTML = `<div class="terminal-msg compiler-error">
+          <div class="compiler-error-header"><span class="compiler-badge">${escapeHtml((terminalView.lang || "C/C++").toUpperCase())}</span><span>${dict.compile_failure}</span></div>
+          ${diagnostics}
+        </div>`;
+      } else if (terminalView.type === "success") {
+        output.innerHTML = `<div class="terminal-msg exec-success">
+          <div class="success-line">${dict.success_compiled(escapeHtml((terminalView.lang || "C/C++").toUpperCase()))}</div>
+          <div class="success-line">${dict.success_steps(terminalView.steps)}</div>
+          <div class="success-line">${dict.success_addresses(terminalView.addresses)}</div>
+          <div class="success-tip">${dict.success_tip}</div>
+        </div>`;
+      } else if (terminalView.type === "network-error") {
+        output.innerHTML = `<div class="terminal-msg compiler-error"><div class="compiler-error-header">${dict.network_error_message}</div></div>`;
+      }
+    }
+
+    let codeMirrorEditor = null;
+    let vimEnabled = false;
+
+    function renderEditor() {
+      if (!codeMirrorEditor) return;
+      const activeLine = codeMirrorEditor.getCursor().line + 1;
+      document.getElementById("line-indicator").textContent = `Ln ${activeLine}`;
+    }
+
+    function setVimMode(enabled) {
+      const dict = I18N[currentLang] || I18N.es;
+      vimEnabled = enabled;
+      codeMirrorEditor.setOption("keyMap", enabled ? "vim" : "default");
+      const button = document.getElementById("btn-toggle-vim");
+      const indicator = document.getElementById("vim-mode-indicator");
+      const modeStatus = document.getElementById("vim-mode-status");
+      button.setAttribute("aria-pressed", String(enabled));
+      button.classList.toggle("active", enabled);
+      button.title = enabled ? dict.vim_disable_title : dict.vim_enable_title;
+      button.setAttribute("aria-label", button.title);
+      document.getElementById("vim-toggle-label").textContent = dict.vim_label;
+      if (modeStatus) modeStatus.hidden = !enabled;
+      indicator.textContent = enabled ? dict.vim_modes[vimModeName] || dict.vim_modes.normal : "";
+      renderEditor();
+    }
+
+    function initCodeEditor() {
+      const textarea = document.getElementById("code-editor-input");
+      if (!textarea || !window.CodeMirror) return;
+      codeMirrorEditor = CodeMirror.fromTextArea(textarea, {
+        lineNumbers: true,
+        mode: "text/x-csrc",
+        indentUnit: 4,
+        tabSize: 4,
+        matchBrackets: true,
+        autoCloseBrackets: true,
+        lineWrapping: false,
+        extraKeys: { "Ctrl-Enter": executeCode, "Cmd-Enter": executeCode }
+      });
+      CodeMirror.on(codeMirrorEditor, "change", () => {
+        codeMirrorEditor.save();
+        renderEditor();
+      });
+      CodeMirror.on(codeMirrorEditor, "cursorActivity", renderEditor);
+      CodeMirror.on(codeMirrorEditor, "vim-mode-change", (mode) => {
+        const indicator = document.getElementById("vim-mode-indicator");
+        vimModeName = mode.mode || "normal";
+        if (vimEnabled && indicator) indicator.textContent = (I18N[currentLang] || I18N.es).vim_modes[vimModeName] || vimModeName.toUpperCase();
+      });
+      codeMirrorEditor.setSize("100%", "100%");
+      renderEditor();
+    }
+
+    let editorCurrentMode = "edit"; // "trace" | "edit"
+
+    function setEditorMode(mode) {
+      const dict = I18N[currentLang] || I18N.es;
+      editorCurrentMode = mode;
+      const codeContainer = document.getElementById("code-container");
+      const editorWrapper = document.getElementById("code-editor-wrapper");
+      const toggleLabel = document.getElementById("toggle-edit-label");
+      const toggleBtn = document.getElementById("btn-toggle-edit");
+
+      if (mode === "edit") {
+        if (codeContainer) codeContainer.style.display = "none";
+        if (editorWrapper) editorWrapper.style.display = "flex";
+        if (toggleLabel) toggleLabel.textContent = dict.view_label;
+        if (toggleBtn) toggleBtn.setAttribute("aria-pressed", "true");
+        if (codeMirrorEditor) {
+          codeMirrorEditor.refresh();
+          codeMirrorEditor.focus();
+        }
+      } else {
+        if (editorWrapper) editorWrapper.style.display = "none";
+        if (codeContainer) codeContainer.style.display = "block";
+        if (toggleLabel) toggleLabel.textContent = dict.edit_label;
+        if (toggleBtn) toggleBtn.setAttribute("aria-pressed", "false");
+        const activeLine = getActiveCodeLine(EXECUTION_STEPS[currentStep]);
+        renderCode(activeLine, EXECUTION_STEPS[currentStep].callSite);
+      }
+    }
+
+    function openTerminal() {
+      const term = document.getElementById("terminal-drawer");
+      if (term) term.classList.remove("collapsed");
+      const button = document.getElementById("btn-terminal-toggle");
+      if (button) button.title = (I18N[currentLang] || I18N.es).terminal_minimize_title;
+    }
+
+    function closeTerminal() {
+      const term = document.getElementById("terminal-drawer");
+      if (term) term.classList.add("collapsed");
+      const button = document.getElementById("btn-terminal-toggle");
+      if (button) button.title = (I18N[currentLang] || I18N.es).terminal_expand_title;
+    }
+
+    function toggleTerminal() {
+      const term = document.getElementById("terminal-drawer");
+      if (!term) return;
+      term.classList.toggle("collapsed");
+      const button = document.getElementById("btn-terminal-toggle");
+      if (button) button.title = (I18N[currentLang] || I18N.es)[term.classList.contains("collapsed") ? "terminal_expand_title" : "terminal_minimize_title"];
+    }
+
+    function clearTerminal() {
+      terminalView = { type: "cleared" };
+      renderTerminalMessage();
+      setStatusBadge("ready", "status_ready");
+    }
+
+    function setStatusBadge(statusClass, labelKey) {
+      terminalStatusClass = statusClass;
+      terminalStatusKey = labelKey;
+      const badge = document.getElementById("terminal-status-badge");
+      if (!badge) return;
+      badge.className = `terminal-status-badge status-${statusClass}`;
+      badge.textContent = (I18N[currentLang] || I18N.es)[labelKey] || labelKey;
+    }
+
+    function setRunButtonState(running) {
+      const dict = I18N[currentLang] || I18N.es;
+      const button = document.getElementById("btn-run-code");
+      if (!button) return;
+      button.disabled = running;
+      button.innerHTML = running
+        ? `<svg class="spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;animation:spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-linecap="round"></path></svg><span class="btn-text">${dict.run_running}</span>`
+        : `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:11px;height:11px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg><span class="btn-text">${dict.run_label}</span>`;
+    }
+
+    async function executeCode() {
+      if (codeMirrorEditor) codeMirrorEditor.save();
+      const textarea = document.getElementById("code-editor-input");
+      const code = codeMirrorEditor ? codeMirrorEditor.getValue() : (textarea ? textarea.value : "");
+      const langSelect = document.getElementById("code-lang-select");
+      const lang = langSelect ? langSelect.value : "auto";
+
+      if (!code.trim()) {
+        openTerminal();
+        setStatusBadge("error", "status_code_empty");
+        terminalView = { type: "code-empty" };
+        renderTerminalMessage();
+        return;
+      }
+
+      // PASO 1: Validación cliente de restricciones pedagógicas (Guardrails)
+      if (window.MemoryGuardrails && typeof window.MemoryGuardrails.validateGuardrails === "function") {
+        const guardrail = window.MemoryGuardrails.validateGuardrails(code);
+        if (!guardrail.valid) {
+          openTerminal();
+          setStatusBadge("guardrail", "status_guardrail");
+          terminalView = { type: "guardrail", message: guardrail.error, diagnostics: guardrail.diagnostics || [] };
+          renderTerminalMessage();
+          return;
+        }
+      }
+
+      // PASO 2: Envío al Servidor Runner Sandbox (g++/gcc + gdb)
+      setRunButtonState(true);
+      setStatusBadge("running", "status_running");
+
+      try {
+        const resp = await fetch("/api/trace", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code, lang })
+        });
+        const data = await resp.json();
+
+        if (!resp.ok || !data.success) {
+          openTerminal();
+          if (data.errorType === "guardrail") {
+            setStatusBadge("guardrail", "status_guardrail");
+            terminalView = { type: "guardrail", message: data.message };
+            renderTerminalMessage();
+          } else {
+            setStatusBadge("error", "status_compile_error");
+            const cleanRaw = (data.raw || data.message || "Error de compilación")
+              .replace(/\x1b\[[0-9;?]*[a-zA-Z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '');
+            const parsedDiags = window.MemoryGuardrails ? window.MemoryGuardrails.parseCompilerDiagnostics(cleanRaw) : [];
+            terminalView = { type: "compile-error", lang: data.lang || lang, diagnostics: parsedDiags };
+            renderTerminalMessage();
+          }
+          return;
+        }
+
+        // PASO 3: Éxito — Integrar pasos y re-renderizar en el visualizador
+        setStatusBadge("success", "status_success");
+        terminalView = { type: "success", lang: data.lang, steps: data.steps.length, addresses: Object.keys(data.addrMap || {}).length };
+        renderTerminalMessage();
+
+        // Switch to trace visualizer mode
+        setEditorMode("trace");
+
+        // Actualizar código en memoria y traza física
+        CODE_LINES = code.split('\n');
+        EXECUTION_STEPS = data.steps;
+        if (data.addrMap) {
+          Object.assign(ADDR_MAP, data.addrMap);
+        }
+        FOLDABLE_FUNCTIONS = [];
+        currentStep = 0;
+        skipFunctionSteps = false;
+        expandedFunctions.clear();
+        document.querySelector(".stepper-hub").hidden = false;
+        applyStaticTranslations();
+        renderStep(0);
+
+      } catch (err) {
+        openTerminal();
+        setStatusBadge("error", "status_network_error");
+        terminalView = { type: "network-error" };
+        renderTerminalMessage();
+      } finally {
+        setRunButtonState(false);
+      }
+    }
+
+    document.getElementById("btn-toggle-edit").addEventListener("click", () => {
+      setEditorMode(editorCurrentMode === "trace" ? "edit" : "trace");
+    });
+
+    document.getElementById("btn-toggle-vim").addEventListener("click", () => setVimMode(!vimEnabled));
+    document.getElementById("code-lang-select").addEventListener("change", (event) => {
+      if (!codeMirrorEditor) return;
+      codeMirrorEditor.setOption("mode", event.target.value === "cpp" ? "text/x-c++src" : "text/x-csrc");
+    });
+
+    document.getElementById("btn-run-code").addEventListener("click", () => {
+      executeCode();
+    });
+
+    const termHeader = document.getElementById("terminal-header");
+    if (termHeader) {
+      termHeader.addEventListener("click", (e) => {
+        if (e.target.closest("#btn-terminal-clear, #btn-terminal-toggle")) return;
+        toggleTerminal();
+      });
+    }
+
+    const termToggleBtn = document.getElementById("btn-terminal-toggle");
+    if (termToggleBtn) {
+      termToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleTerminal();
+      });
+    }
+
+    const termClearBtn = document.getElementById("btn-terminal-clear");
+    if (termClearBtn) {
+      termClearBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        clearTerminal();
+      });
+    }
+
+    // Blindaje contra navegación de historial: Si el usuario usa Atrás/Adelante en el navegador,
+    // re-asegura el idioma, tema y la notación guardados sin permitir recargas a estados viejos.
+    window.addEventListener("popstate", () => {
+      setLang(getStoredLang());
+      setTheme(getStoredTheme());
+      setAddrMode(getStoredAddrMode());
+    });
+
+    window.addEventListener("resize", () => {
+      updateMemoryGuides();
+      renderArrows(EXECUTION_STEPS[currentStep].arrows);
+    });
+
+    document.querySelectorAll(".section-stack, .section-heap").forEach((section) => {
+      section.addEventListener("scroll", () => {
+        updateMemoryGuides();
+        renderArrows(EXECUTION_STEPS[currentStep].arrows);
+      }, { passive: true });
+    });
+
+    // [REGION: JS_INIT]
+    // INICIAR: El idioma, tema y la notación son 100% inmunes a la URL y al historial
+    // 1. Aplicar idioma, tema y notación persistentes
+    setLang(getStoredLang());
+    setTheme(getStoredTheme());
+    setAddrMode(getStoredAddrMode());
+
+    // Empezar con el editor y el visualizador vacíos.
+    initCodeEditor();
+    CODE_LINES = [];
+    EXECUTION_STEPS = [{ line: 0, stack: [], heap: [], arrows: [] }];
+    currentStep = 0;
+    document.querySelector(".stepper-hub").hidden = true;
+    renderStep(0);
+    setEditorMode("edit");
+    renderEditor();
+
+    // 3. Limpiar cualquier parámetro residual de la URL de navegaciones anteriores
+    try {
+      if (window.location.search) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>

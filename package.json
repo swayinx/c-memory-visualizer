@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "cm5-vim": "0.0.1",
+    "codemirror": "5.65.21"
+  }
+}

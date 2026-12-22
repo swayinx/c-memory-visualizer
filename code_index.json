@@ -1,0 +1,1019 @@
+{
+  "file": "/home/chris/Projects/MemoryVisualizer/index.html",
+  "total_lines": 4221,
+  "macro_regions": {
+    "css": {
+      "start": 32,
+      "end": 1701,
+      "lines": 1670
+    },
+    "html": {
+      "start": 1703,
+      "end": 8,
+      "lines": -1694
+    },
+    "js": {
+      "start": 9,
+      "end": 22,
+      "lines": 14
+    }
+  },
+  "regions": [
+    {
+      "tag": "CSS_THEMES",
+      "start": 34,
+      "end": 446
+    },
+    {
+      "tag": "CSS_WORKSPACE",
+      "start": 447,
+      "end": 455
+    },
+    {
+      "tag": "CSS_EDITOR",
+      "start": 456,
+      "end": 996
+    },
+    {
+      "tag": "CSS_MEMORY_COLUMN",
+      "start": 997,
+      "end": 1036
+    },
+    {
+      "tag": "CSS_SVG_ARROWS",
+      "start": 1037,
+      "end": 1153
+    },
+    {
+      "tag": "CSS_STACK",
+      "start": 1154,
+      "end": 1165
+    },
+    {
+      "tag": "CSS_HEAP",
+      "start": 1166,
+      "end": 1368
+    },
+    {
+      "tag": "CSS_CELL_REGISTERS",
+      "start": 1369,
+      "end": 1494
+    },
+    {
+      "tag": "CSS_HEAP_NODES",
+      "start": 1495,
+      "end": 1792
+    },
+    {
+      "tag": "HTML_WORKSPACE",
+      "start": 1793,
+      "end": 1914
+    },
+    {
+      "tag": "JS_CODE_LINES",
+      "start": 1915,
+      "end": 1943
+    },
+    {
+      "tag": "JS_I18N",
+      "start": 1944,
+      "end": 2047
+    },
+    {
+      "tag": "JS_EXECUTION_STEPS",
+      "start": 2048,
+      "end": 2671
+    },
+    {
+      "tag": "JS_ADDR_MAP",
+      "start": 2672,
+      "end": 2702
+    },
+    {
+      "tag": "JS_FORMAT_ADDR",
+      "start": 2703,
+      "end": 2750
+    },
+    {
+      "tag": "JS_RENDER_CODE",
+      "start": 2751,
+      "end": 3045
+    },
+    {
+      "tag": "JS_RENDER_STEP",
+      "start": 3046,
+      "end": 3154
+    },
+    {
+      "tag": "JS_RENDER_ARROWS",
+      "start": 3155,
+      "end": 3475
+    },
+    {
+      "tag": "JS_HOVER_INTERACTIONS",
+      "start": 3476,
+      "end": 3525
+    },
+    {
+      "tag": "JS_EVENT_LISTENERS",
+      "start": 3526,
+      "end": 4202
+    },
+    {
+      "tag": "JS_INIT",
+      "start": 4203,
+      "end": 4221
+    }
+  ],
+  "functions": [
+    {
+      "name": "doublyNode",
+      "params": "id, addr, prev, data, next, aliases",
+      "start": 2551,
+      "end": 2560,
+      "length": 10
+    },
+    {
+      "name": "doublyStack",
+      "params": "head, tail, node",
+      "start": 2562,
+      "end": 2568,
+      "length": 7
+    },
+    {
+      "name": "doublyArrows",
+      "params": "blocks, stack",
+      "start": 2570,
+      "end": 2585,
+      "length": 16
+    },
+    {
+      "name": "doublyAliases",
+      "params": "address",
+      "start": 2589,
+      "end": 2634,
+      "length": 46
+    },
+    {
+      "name": "captureDoublyStep",
+      "params": "line",
+      "start": 2635,
+      "end": 2641,
+      "length": 7
+    },
+    {
+      "name": "allocateDoublyNode",
+      "params": "addr",
+      "start": 2642,
+      "end": 2648,
+      "length": 7
+    },
+    {
+      "name": "formatAddr",
+      "params": "rawAddr",
+      "start": 2704,
+      "end": 2710,
+      "length": 7
+    },
+    {
+      "name": "formatMemberAddr",
+      "params": "nodeAddr, offset",
+      "start": 2712,
+      "end": 2715,
+      "length": 4
+    },
+    {
+      "name": "memberAccessAliases",
+      "params": "aliases, member, compact = false",
+      "start": 2717,
+      "end": 2742,
+      "length": 26
+    },
+    {
+      "name": "renderCode",
+      "params": "activeLine, callSiteLine, scrollActive = true",
+      "start": 2752,
+      "end": 2827,
+      "length": 76
+    },
+    {
+      "name": "toggleFunctionFold",
+      "params": "name",
+      "start": 2829,
+      "end": 2840,
+      "length": 12
+    },
+    {
+      "name": "jumpToLine",
+      "params": "lineNo",
+      "start": 2843,
+      "end": 2867,
+      "length": 25
+    },
+    {
+      "name": "getActiveCodeLine",
+      "params": "step",
+      "start": 2869,
+      "end": 2872,
+      "length": 4
+    },
+    {
+      "name": "updateMemoryGuide",
+      "params": "guideId, blockSelector, zoneSelectors",
+      "start": 2874,
+      "end": 2891,
+      "length": 18
+    },
+    {
+      "name": "updateMemoryGuides",
+      "params": "",
+      "start": 2893,
+      "end": 2914,
+      "length": 22
+    },
+    {
+      "name": "orderHeapByConnections",
+      "params": "heapBlocks, stackFrames",
+      "start": 2916,
+      "end": 2938,
+      "length": 23
+    },
+    {
+      "name": "renderHeapBlocks",
+      "params": "grid, blocks, animateOrder",
+      "start": 2940,
+      "end": 3041,
+      "length": 102
+    },
+    {
+      "name": "renderStep",
+      "params": "idx",
+      "start": 3047,
+      "end": 3150,
+      "length": 104
+    },
+    {
+      "name": "renderArrows",
+      "params": "arrowsList",
+      "start": 3156,
+      "end": 3471,
+      "length": 316
+    },
+    {
+      "name": "getDock",
+      "params": "id, dock",
+      "start": 3162,
+      "end": 3187,
+      "length": 26
+    },
+    {
+      "name": "routeHeapArrow",
+      "params": "a, arrowLength",
+      "start": 3189,
+      "end": 3351,
+      "length": 163
+    },
+    {
+      "name": "setupHoverInteractions",
+      "params": "",
+      "start": 3477,
+      "end": 3521,
+      "length": 45
+    },
+    {
+      "name": "stepTo",
+      "params": "newStep",
+      "start": 3527,
+      "end": 3533,
+      "length": 7
+    },
+    {
+      "name": "setScenario",
+      "params": "scenario",
+      "start": 3535,
+      "end": 3556,
+      "length": 22
+    },
+    {
+      "name": "getNavigableStepIndices",
+      "params": "",
+      "start": 3558,
+      "end": 3569,
+      "length": 12
+    },
+    {
+      "name": "stepForward",
+      "params": "",
+      "start": 3571,
+      "end": 3577,
+      "length": 7
+    },
+    {
+      "name": "stepBackward",
+      "params": "",
+      "start": 3579,
+      "end": 3583,
+      "length": 5
+    },
+    {
+      "name": "applyStaticTranslations",
+      "params": "",
+      "start": 3641,
+      "end": 3731,
+      "length": 91
+    },
+    {
+      "name": "getStoredLang",
+      "params": "",
+      "start": 3733,
+      "end": 3739,
+      "length": 7
+    },
+    {
+      "name": "setLang",
+      "params": "lang",
+      "start": 3741,
+      "end": 3753,
+      "length": 13
+    },
+    {
+      "name": "closeLangMenu",
+      "params": "",
+      "start": 3759,
+      "end": 3762,
+      "length": 4
+    },
+    {
+      "name": "getStoredTheme",
+      "params": "",
+      "start": 3785,
+      "end": 3791,
+      "length": 7
+    },
+    {
+      "name": "setTheme",
+      "params": "theme",
+      "start": 3793,
+      "end": 3817,
+      "length": 25
+    },
+    {
+      "name": "closeThemeMenu",
+      "params": "",
+      "start": 3823,
+      "end": 3826,
+      "length": 4
+    },
+    {
+      "name": "getStoredAddrMode",
+      "params": "",
+      "start": 3859,
+      "end": 3865,
+      "length": 7
+    },
+    {
+      "name": "setAddrMode",
+      "params": "mode",
+      "start": 3867,
+      "end": 3879,
+      "length": 13
+    },
+    {
+      "name": "escapeHtml",
+      "params": "text",
+      "start": 3890,
+      "end": 3898,
+      "length": 9
+    },
+    {
+      "name": "setEditorMode",
+      "params": "mode",
+      "start": 3902,
+      "end": 3929,
+      "length": 28
+    },
+    {
+      "name": "openTerminal",
+      "params": "",
+      "start": 3931,
+      "end": 3934,
+      "length": 4
+    },
+    {
+      "name": "closeTerminal",
+      "params": "",
+      "start": 3936,
+      "end": 3939,
+      "length": 4
+    },
+    {
+      "name": "toggleTerminal",
+      "params": "",
+      "start": 3941,
+      "end": 3944,
+      "length": 4
+    },
+    {
+      "name": "clearTerminal",
+      "params": "",
+      "start": 3946,
+      "end": 3952,
+      "length": 7
+    },
+    {
+      "name": "setStatusBadge",
+      "params": "statusClass, label",
+      "start": 3954,
+      "end": 3959,
+      "length": 6
+    },
+    {
+      "name": "executeCode",
+      "params": "",
+      "start": 3961,
+      "end": 4134,
+      "length": 174
+    }
+  ],
+  "steps": {
+    "0": {
+      "step": 0,
+      "desc": "L\u00ednea 10 (Entrada a main)",
+      "start": 2050,
+      "end": 3977
+    },
+    "1": {
+      "step": 1,
+      "desc": "Validaci\u00f3n cliente de restricciones pedag\u00f3gicas (Guardrails)",
+      "start": 3978,
+      "end": 4009
+    },
+    "2": {
+      "step": 2,
+      "desc": "Env\u00edo al Servidor Runner Sandbox (g++/gcc + gdb)",
+      "start": 4010,
+      "end": 4069
+    },
+    "3": {
+      "step": 3,
+      "desc": "\u00c9xito \u2014 Integrar pasos y re-renderizar en el visualizador",
+      "start": 4070,
+      "end": 2129
+    },
+    "4": {
+      "step": 4,
+      "desc": "L\u00ednea 5 (newNode->data = val)",
+      "start": 2130,
+      "end": 2159
+    },
+    "5": {
+      "step": 5,
+      "desc": "L\u00ednea 6 (newNode->next = *headRef)",
+      "start": 2160,
+      "end": 2189
+    },
+    "6": {
+      "step": 6,
+      "desc": "L\u00ednea 7 (*headRef = newNode)",
+      "start": 2190,
+      "end": 2219
+    },
+    "7": {
+      "step": 7,
+      "desc": "L\u00ednea 8 (Retorno de Push)",
+      "start": 2220,
+      "end": 2267
+    },
+    "8": {
+      "step": 8,
+      "desc": "L\u00ednea 13 despu\u00e9s de volver a main() desde Push(&head, 10).",
+      "start": 2268,
+      "end": 2268
+    },
+    "9": {
+      "step": 9,
+      "desc": "Entrada a Push desde la llamada de la l\u00ednea 13.",
+      "start": 2269,
+      "end": 2298
+    },
+    "10": {
+      "step": 10,
+      "desc": "L\u00ednea 4 (malloc segundo nodo 0x55a010)",
+      "start": 2299,
+      "end": 2333
+    },
+    "11": {
+      "step": 11,
+      "desc": "L\u00ednea 5 (newNode->data = 20)",
+      "start": 2334,
+      "end": 2365
+    },
+    "12": {
+      "step": 12,
+      "desc": "L\u00ednea 6 (newNode->next = *headRef -> 0x55a000)",
+      "start": 2366,
+      "end": 2397
+    },
+    "13": {
+      "step": 13,
+      "desc": "L\u00ednea 7 (*headRef = newNode -> head vale 0x55a010)",
+      "start": 2398,
+      "end": 2429
+    },
+    "14": {
+      "step": 14,
+      "desc": "L\u00ednea 8 (Retorno del segundo Push)",
+      "start": 2430,
+      "end": 2481
+    },
+    "15": {
+      "step": 15,
+      "desc": "L\u00ednea 14 despu\u00e9s de volver a main() desde Push(&head, 20).",
+      "start": 2482,
+      "end": 2482
+    },
+    "16": {
+      "step": 16,
+      "desc": "L\u00ednea 14 (head = NULL; Fuga de memoria!)",
+      "start": 2483,
+      "end": 2502
+    },
+    "17": {
+      "step": 17,
+      "desc": "L\u00ednea 15 (return 0)",
+      "start": 2503,
+      "end": 2503
+    }
+  },
+  "call_graph": {
+    "doublyNode": [],
+    "doublyStack": [],
+    "doublyArrows": [],
+    "doublyAliases": [],
+    "captureDoublyStep": [
+      "doublyNode",
+      "doublyStack",
+      "doublyArrows",
+      "doublyAliases"
+    ],
+    "allocateDoublyNode": [],
+    "formatAddr": [],
+    "formatMemberAddr": [
+      "formatAddr"
+    ],
+    "memberAccessAliases": [],
+    "renderCode": [
+      "toggleFunctionFold",
+      "jumpToLine"
+    ],
+    "toggleFunctionFold": [
+      "renderCode",
+      "getActiveCodeLine"
+    ],
+    "jumpToLine": [],
+    "getActiveCodeLine": [],
+    "updateMemoryGuide": [],
+    "updateMemoryGuides": [
+      "updateMemoryGuide"
+    ],
+    "orderHeapByConnections": [],
+    "renderHeapBlocks": [
+      "formatAddr",
+      "formatMemberAddr",
+      "memberAccessAliases",
+      "updateMemoryGuides",
+      "renderArrows"
+    ],
+    "renderStep": [
+      "formatAddr",
+      "renderCode",
+      "jumpToLine",
+      "getActiveCodeLine",
+      "updateMemoryGuides",
+      "orderHeapByConnections",
+      "renderHeapBlocks",
+      "renderArrows",
+      "setupHoverInteractions",
+      "getNavigableStepIndices"
+    ],
+    "renderArrows": [
+      "getDock",
+      "routeHeapArrow"
+    ],
+    "getDock": [],
+    "routeHeapArrow": [
+      "getDock"
+    ],
+    "setupHoverInteractions": [],
+    "stepTo": [
+      "renderStep",
+      "getNavigableStepIndices"
+    ],
+    "setScenario": [
+      "renderStep",
+      "applyStaticTranslations"
+    ],
+    "getNavigableStepIndices": [],
+    "stepForward": [
+      "stepTo",
+      "getNavigableStepIndices"
+    ],
+    "stepBackward": [
+      "stepTo",
+      "getNavigableStepIndices"
+    ],
+    "applyStaticTranslations": [],
+    "getStoredLang": [],
+    "setLang": [
+      "renderStep",
+      "applyStaticTranslations"
+    ],
+    "closeLangMenu": [],
+    "getStoredTheme": [],
+    "setTheme": [
+      "renderArrows",
+      "closeThemeMenu"
+    ],
+    "closeThemeMenu": [],
+    "getStoredAddrMode": [],
+    "setAddrMode": [
+      "renderStep"
+    ],
+    "escapeHtml": [],
+    "setEditorMode": [
+      "renderCode",
+      "getActiveCodeLine"
+    ],
+    "openTerminal": [],
+    "closeTerminal": [],
+    "toggleTerminal": [],
+    "clearTerminal": [
+      "setStatusBadge"
+    ],
+    "setStatusBadge": [],
+    "executeCode": [
+      "jumpToLine",
+      "renderStep",
+      "applyStaticTranslations",
+      "escapeHtml",
+      "setEditorMode",
+      "openTerminal",
+      "setStatusBadge"
+    ]
+  },
+  "dom_elements": {
+    "brand-file": {
+      "id": "brand-file",
+      "html_line": 1710,
+      "js_lines": [
+        3547,
+        3702,
+        4094
+      ]
+    },
+    "btn-first": {
+      "id": "btn-first",
+      "html_line": 1716,
+      "js_lines": [
+        3616,
+        3645
+      ]
+    },
+    "btn-prev": {
+      "id": "btn-prev",
+      "html_line": 1724,
+      "js_lines": [
+        3058,
+        3586,
+        3648
+      ]
+    },
+    "step-lbl": {
+      "id": "step-lbl",
+      "html_line": 1730,
+      "js_lines": [
+        3671
+      ]
+    },
+    "step-cur": {
+      "id": "step-cur",
+      "html_line": 1731,
+      "js_lines": [
+        3054
+      ]
+    },
+    "btn-next": {
+      "id": "btn-next",
+      "html_line": 1733,
+      "js_lines": [
+        3059,
+        3590,
+        3651
+      ]
+    },
+    "btn-skip-functions": {
+      "id": "btn-skip-functions",
+      "html_line": 1739,
+      "js_lines": [
+        3594,
+        3654,
+        3705
+      ]
+    },
+    "skip-functions-label": {
+      "id": "skip-functions-label",
+      "html_line": 1740,
+      "js_lines": [
+        3659
+      ]
+    },
+    "btn-easy-mode": {
+      "id": "btn-easy-mode",
+      "html_line": 1746,
+      "js_lines": [
+        3620,
+        3663
+      ]
+    },
+    "lang-picker": {
+      "id": "lang-picker",
+      "html_line": 1753,
+      "js_lines": [
+        3755
+      ]
+    },
+    "lang-select": {
+      "id": "lang-select",
+      "html_line": 1754,
+      "js_lines": [
+        3674,
+        3756
+      ]
+    },
+    "lang-menu": {
+      "id": "lang-menu",
+      "html_line": 1760,
+      "js_lines": [
+        3757
+      ]
+    },
+    "addr-mode-select": {
+      "id": "addr-mode-select",
+      "html_line": 1765,
+      "js_lines": [
+        3683,
+        3870,
+        3881
+      ]
+    },
+    "scenario-select": {
+      "id": "scenario-select",
+      "html_line": 1769,
+      "js_lines": [
+        3692,
+        4099,
+        4184
+      ]
+    },
+    "theme-picker": {
+      "id": "theme-picker",
+      "html_line": 1773,
+      "js_lines": [
+        3819
+      ]
+    },
+    "theme-select": {
+      "id": "theme-select",
+      "html_line": 1774,
+      "js_lines": [
+        3707,
+        3802,
+        3820
+      ]
+    },
+    "theme-menu": {
+      "id": "theme-menu",
+      "html_line": 1783,
+      "js_lines": [
+        3821
+      ]
+    },
+    "editor-file": {
+      "id": "editor-file",
+      "html_line": 1800,
+      "js_lines": [
+        3549,
+        3703,
+        4096
+      ]
+    },
+    "call-chain": {
+      "id": "call-chain",
+      "html_line": 1801,
+      "js_lines": [
+        3062
+      ]
+    },
+    "code-lang-select": {
+      "id": "code-lang-select",
+      "html_line": 1806,
+      "js_lines": [
+        3964
+      ]
+    },
+    "btn-toggle-edit": {
+      "id": "btn-toggle-edit",
+      "html_line": 1811,
+      "js_lines": [
+        3907,
+        4136
+      ]
+    },
+    "toggle-edit-label": {
+      "id": "toggle-edit-label",
+      "html_line": 1816,
+      "js_lines": [
+        3906
+      ]
+    },
+    "btn-run-code": {
+      "id": "btn-run-code",
+      "html_line": 1818,
+      "js_lines": [
+        3966,
+        4140
+      ]
+    },
+    "line-indicator": {
+      "id": "line-indicator",
+      "html_line": 1824,
+      "js_lines": [
+        3056
+      ]
+    },
+    "code-container": {
+      "id": "code-container",
+      "html_line": 1828,
+      "js_lines": [
+        2754,
+        3904
+      ]
+    },
+    "code-editor-wrapper": {
+      "id": "code-editor-wrapper",
+      "html_line": 1831,
+      "js_lines": [
+        2845,
+        3905
+      ]
+    },
+    "code-editor-input": {
+      "id": "code-editor-input",
+      "html_line": 1832,
+      "js_lines": [
+        2846,
+        3542,
+        3908,
+        3962,
+        4168
+      ]
+    },
+    "terminal-drawer": {
+      "id": "terminal-drawer",
+      "html_line": 1836,
+      "js_lines": [
+        3932,
+        3937,
+        3942
+      ]
+    },
+    "terminal-header": {
+      "id": "terminal-header",
+      "html_line": 1837,
+      "js_lines": [
+        4144
+      ]
+    },
+    "terminal-title-text": {
+      "id": "terminal-title-text",
+      "html_line": 1843,
+      "js_lines": []
+    },
+    "terminal-status-badge": {
+      "id": "terminal-status-badge",
+      "html_line": 1844,
+      "js_lines": [
+        3955
+      ]
+    },
+    "btn-terminal-clear": {
+      "id": "btn-terminal-clear",
+      "html_line": 1847,
+      "js_lines": [
+        4160
+      ]
+    },
+    "btn-terminal-toggle": {
+      "id": "btn-terminal-toggle",
+      "html_line": 1854,
+      "js_lines": [
+        4152
+      ]
+    },
+    "terminal-toggle-icon": {
+      "id": "terminal-toggle-icon",
+      "html_line": 1855,
+      "js_lines": []
+    },
+    "terminal-output": {
+      "id": "terminal-output",
+      "html_line": 1861,
+      "js_lines": [
+        3947,
+        3967
+      ]
+    },
+    "memory-column": {
+      "id": "memory-column",
+      "html_line": 1868,
+      "js_lines": [
+        3157
+      ]
+    },
+    "svg-arrows": {
+      "id": "svg-arrows",
+      "html_line": 1871,
+      "js_lines": [
+        3478,
+        3623
+      ]
+    },
+    "arrows-group": {
+      "id": "arrows-group",
+      "html_line": 1872,
+      "js_lines": [
+        3159
+      ]
+    },
+    "stack-heading": {
+      "id": "stack-heading",
+      "html_line": 1878,
+      "js_lines": [
+        3724
+      ]
+    },
+    "stack-summary": {
+      "id": "stack-summary",
+      "html_line": 1879,
+      "js_lines": [
+        3135
+      ]
+    },
+    "stack-memory-guide": {
+      "id": "stack-memory-guide",
+      "html_line": 1881,
+      "js_lines": []
+    },
+    "stack-grid": {
+      "id": "stack-grid",
+      "html_line": 1886,
+      "js_lines": [
+        3081
+      ]
+    },
+    "heap-heading": {
+      "id": "heap-heading",
+      "html_line": 1894,
+      "js_lines": [
+        3727
+      ]
+    },
+    "heap-summary": {
+      "id": "heap-summary",
+      "html_line": 1895,
+      "js_lines": [
+        3143
+      ]
+    },
+    "heap-memory-guide": {
+      "id": "heap-memory-guide",
+      "html_line": 1897,
+      "js_lines": []
+    },
+    "heap-grid": {
+      "id": "heap-grid",
+      "html_line": 1902,
+      "js_lines": [
+        3138
+      ]
+    },
+    "step-tot": {
+      "id": "step-tot",
+      "html_line": null,
+      "js_lines": [
+        3055
+      ]
+    }
+  },
+  "timestamp": "2026-10-18 22:08:41"
+}

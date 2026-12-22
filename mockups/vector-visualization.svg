@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="100%" height="100%" style="background:#0f172a; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;">
+  <defs>
+    <!-- Marcador de flecha cian -->
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#38bdf8" />
+    </marker>
+    <!-- Gradientes sutiles -->
+    <linearGradient id="grad-stack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="grad-heap" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+  </defs>
+
+  <!-- Título Superior -->
+  <text x="30" y="38" fill="#f8fafc" font-size="16" font-weight="bold">Visualización STL: std::vector&lt;int&gt; en C++ (Stack vs Heap real)</text>
+  <text x="30" y="58" fill="#94a3b8" font-size="12">Representación física de los 3 punteros de control (start, finish, storage) y el buffer contiguo dinámico</text>
+
+  <!-- CARRIL STACK -->
+  <g transform="translate(30, 80)">
+    <!-- Contenedor del Carril -->
+    <rect x="0" y="0" width="900" height="150" rx="10" fill="url(#grad-stack)" stroke="#334155" stroke-width="1.5" />
+    <rect x="0" y="0" width="900" height="30" rx="10" fill="#1e293b" />
+    <rect x="0" y="20" width="900" height="10" fill="#1e293b" />
+    
+    <!-- Etiqueta del Carril -->
+    <text x="16" y="20" fill="#38bdf8" font-size="12" font-weight="bold">CARRIL STACK (Memoria Automática)</text>
+    <text x="250" y="20" fill="#64748b" font-size="11">Marco de función: main()</text>
+
+    <!-- Casillero del vector en Stack -->
+    <!-- Objeto std::vector ocupa 24 bytes en x86_64: 3 punteros de 8 bytes -->
+    <g transform="translate(40, 42)">
+      <!-- Zona & DIR -->
+      <rect x="0" y="0" width="340" height="22" rx="4" fill="#334155" />
+      <text x="10" y="15" fill="#f59e0b" font-size="11" font-weight="bold">&amp; Dir: 0x100 [Stack]</text>
+      <text x="210" y="15" fill="#94a3b8" font-size="10">sizeof(v) = 24 bytes</text>
+
+      <!-- Zona ■ VALOR (Subdividido en los 3 punteros internos de la STL) -->
+      <rect x="0" y="24" width="340" height="52" rx="4" fill="#090d16" stroke="#38bdf8" stroke-width="1.5" />
+      
+      <!-- Subcampo _M_start -->
+      <rect x="6" y="30" width="102" height="40" rx="3" fill="#1e293b" />
+      <text x="12" y="44" fill="#94a3b8" font-size="9">_M_start</text>
+      <text x="12" y="62" fill="#38bdf8" font-size="13" font-weight="bold">Dir: 0x50</text>
+
+      <!-- Subcampo _M_finish (size) -->
+      <rect x="114" y="30" width="106" height="40" rx="3" fill="#1e293b" />
+      <text x="120" y="44" fill="#94a3b8" font-size="9">_M_finish</text>
+      <text x="120" y="62" fill="#38bdf8" font-size="13" font-weight="bold">Dir: 0x5C</text>
+
+      <!-- Subcampo _M_end_of_storage (cap) -->
+      <rect x="226" y="30" width="108" height="40" rx="3" fill="#1e293b" />
+      <text x="232" y="44" fill="#94a3b8" font-size="9">_M_end_storage</text>
+      <text x="232" y="62" fill="#38bdf8" font-size="13" font-weight="bold">Dir: 0x60</text>
+
+      <!-- Zona * ALIAS / NOMBRE -->
+      <rect x="0" y="78" width="340" height="20" rx="4" fill="#1e293b" />
+      <text x="10" y="92" fill="#34d399" font-size="11" font-weight="bold">* std::vector&lt;int&gt; v</text>
+      <text x="180" y="92" fill="#a78bfa" font-size="10">size() = 3  |  capacity() = 4</text>
+    </g>
+
+    <!-- Explicación pedagógica lateral -->
+    <g transform="translate(420, 50)">
+      <rect x="0" y="0" width="460" height="74" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1" />
+      <text x="14" y="20" fill="#e2e8f0" font-size="11" font-weight="bold">💡 Lo que un alumno de CS debe aprender aquí:</text>
+      <text x="14" y="38" fill="#94a3b8" font-size="10">• El vector NO guarda los datos en el Stack. Solo guarda 3 punteros de 8 bytes.</text>
+      <text x="14" y="52" fill="#94a3b8" font-size="10">• size() = (_M_finish - _M_start) / sizeof(int) = 3 elementos válidos.</text>
+      <text x="14" y="66" fill="#94a3b8" font-size="10">• capacity() = (_M_end_storage - _M_start) / sizeof(int) = 4 slots reservados en Heap.</text>
+    </g>
+  </g>
+
+  <!-- FLECHA VECTORIAL CURVA DE STACK A HEAP -->
+  <path d="M 125 180 C 125 225, 230 220, 230 270" fill="none" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow-cyan)" />
+  <rect x="135" y="215" width="130" height="18" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1" />
+  <text x="140" y="228" fill="#38bdf8" font-size="10" font-weight="bold">Apunta al buffer [0]</text>
+
+  <!-- CARRIL HEAP -->
+  <g transform="translate(30, 275)">
+    <!-- Contenedor del Carril -->
+    <rect x="0" y="0" width="900" height="175" rx="10" fill="url(#grad-heap)" stroke="#334155" stroke-width="1.5" />
+    <rect x="0" y="0" width="900" height="30" rx="10" fill="#1e293b" />
+    <rect x="0" y="20" width="900" height="10" fill="#1e293b" />
+    
+    <!-- Etiqueta del Carril -->
+    <text x="16" y="20" fill="#c084fc" font-size="12" font-weight="bold">CARRIL HEAP (Memoria Dinámica Reservada)</text>
+    <text x="310" y="20" fill="#64748b" font-size="11">Buffer contiguo administrado por el Allocator de la STL</text>
+
+    <!-- Buffer Contiguo del Vector -->
+    <g transform="translate(140, 48)">
+      <!-- Indicador de Dirección Base -->
+      <rect x="0" y="0" width="560" height="22" rx="4" fill="#334155" />
+      <text x="12" y="15" fill="#f59e0b" font-size="11" font-weight="bold">&amp; Dir Base: 0x50 (Memoria Contigua de 16 bytes: 4 x sizeof(int))</text>
+
+      <!-- Los 4 slots contiguos de memoria -->
+      <!-- Slot 0 -->
+      <g transform="translate(0, 24)">
+        <rect x="0" y="0" width="140" height="58" fill="#090d16" stroke="#c084fc" stroke-width="1.5" />
+        <rect x="4" y="4" width="132" height="16" fill="#1e293b" />
+        <text x="8" y="16" fill="#94a3b8" font-size="10">v[0] · Dir: 0x50</text>
+        <text x="70" y="46" fill="#f8fafc" font-size="18" font-weight="bold" text-anchor="middle">10</text>
+      </g>
+      <!-- Slot 1 -->
+      <g transform="translate(140, 24)">
+        <rect x="0" y="0" width="140" height="58" fill="#090d16" stroke="#c084fc" stroke-width="1.5" />
+        <rect x="4" y="4" width="132" height="16" fill="#1e293b" />
+        <text x="8" y="16" fill="#94a3b8" font-size="10">v[1] · Dir: 0x54</text>
+        <text x="70" y="46" fill="#f8fafc" font-size="18" font-weight="bold" text-anchor="middle">20</text>
+      </g>
+      <!-- Slot 2 -->
+      <g transform="translate(280, 24)">
+        <rect x="0" y="0" width="140" height="58" fill="#090d16" stroke="#c084fc" stroke-width="1.5" />
+        <rect x="4" y="4" width="132" height="16" fill="#1e293b" />
+        <text x="8" y="16" fill="#94a3b8" font-size="10">v[2] · Dir: 0x58</text>
+        <text x="70" y="46" fill="#f8fafc" font-size="18" font-weight="bold" text-anchor="middle">30</text>
+      </g>
+      <!-- Slot 3 (Capacidad libre, sin inicializar) -->
+      <g transform="translate(420, 24)">
+        <rect x="0" y="0" width="140" height="58" fill="#0f172a" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4" />
+        <rect x="4" y="4" width="132" height="16" fill="#1e293b" />
+        <text x="8" y="16" fill="#64748b" font-size="10">v[3] · Dir: 0x5C</text>
+        <text x="70" y="46" fill="#64748b" font-size="14" font-weight="bold" text-anchor="middle">∅ (libre)</text>
+      </g>
+
+      <!-- Zona de Aliases / Punteros de fin -->
+      <rect x="0" y="84" width="560" height="22" rx="4" fill="#1e293b" />
+      <text x="12" y="99" fill="#34d399" font-size="10" font-weight="bold">* Elementos vivos: v[0] a v[2]</text>
+      <text x="320" y="99" fill="#f59e0b" font-size="10">Capacidad libre para 1 push_back() sin realocar</text>
+    </g>
+  </g>
+</svg>

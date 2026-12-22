@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Compiled C/C++ artifacts
+*.o
+*.so
+*.out
+
+# Test & tool outputs
+.playwright-cli/
+output/
+.agents/
+
+# Environment & OS
+.env
+.env.*
+.DS_Store
+*.log

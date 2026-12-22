@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MemoryVisualizer · Prototipo de UI Real</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #0b0f17;
+      --bg-panel: #111827;
+      --bg-card: #151e32;
+      --bg-subtle: #1f293d;
+      --border-subtle: #243049;
+      --border-strong: #334155;
+      
+      --accent-cyan: #38bdf8;
+      --accent-blue: #60a5fa;
+      --accent-purple: #c084fc;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #34d399;
+      --accent-rose: #f43f5e;
+      
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-code: 'Fira Code', ui-monospace, Menlo, Monaco, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #090d16;
+      font-size: 15px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-tag {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      font-size: 10px;
+      font-family: var(--font-code);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--accent-cyan);
+    }
+
+    /* Stepper Controls in Header */
+    .stepper-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-step {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-step.primary {
+      background: var(--accent-cyan);
+      color: #090d16;
+      border-color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .step-pill {
+      font-family: var(--font-code);
+      font-size: 11px;
+      background: #090d16;
+      border: 1px solid var(--border-subtle);
+      padding: 5px 14px;
+      border-radius: 20px;
+      color: var(--text-secondary);
+    }
+    .step-pill strong { color: var(--accent-cyan); }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-lang {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-cyan);
+      font-family: var(--font-code);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 52px);
+      overflow: hidden;
+    }
+
+    /* Left Panel: Editor & Context (42%) */
+    .panel-left {
+      width: 42%;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header-tab {
+      height: 38px;
+      background: #090d16;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .editor-container {
+      flex: 1;
+      overflow-y: auto;
+      font-family: var(--font-code);
+      font-size: 12.5px;
+      line-height: 1.6;
+      padding: 12px 0;
+      background: #090d16;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 1px 16px;
+      position: relative;
+    }
+
+    .code-line.active {
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3px solid var(--accent-cyan);
+    }
+
+    .code-line.active::after {
+      content: '➔';
+      position: absolute;
+      right: 16px;
+      color: var(--accent-cyan);
+      font-weight: bold;
+    }
+
+    .line-num {
+      width: 32px;
+      color: var(--text-muted);
+      text-align: right;
+      padding-right: 16px;
+      user-select: none;
+      font-size: 11px;
+    }
+
+    .code-content { color: #e2e8f0; white-space: pre; }
+    .syn-kw { color: #f43f5e; font-weight: 600; }
+    .syn-type { color: #38bdf8; font-weight: 600; }
+    .syn-func { color: #a78bfa; font-weight: 600; }
+    .syn-num { color: #f59e0b; }
+    .syn-comm { color: #64748b; font-style: italic; }
+
+    /* Pedagogical Explanation Card */
+    .context-card {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-subtle);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 180px;
+      flex-shrink: 0;
+    }
+
+    .context-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .cond-badge {
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid var(--accent-emerald);
+      color: var(--accent-emerald);
+      font-size: 10px;
+      font-family: var(--font-code);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .context-body {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .context-ram {
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      padding: 6px 10px;
+      border-radius: 5px;
+    }
+
+    /* Right Panel: Memory Canvas (58%) */
+    .panel-right {
+      width: 58%;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+      padding: 16px 20px;
+      gap: 16px;
+    }
+
+    /* SVG Overlay Layer for Dynamic Pointer Arrows */
+    #svg-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Memory Lane Containers */
+    .lane-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .lane-box.stack-lane { border-top: 3px solid var(--accent-cyan); }
+    .lane-box.heap-lane { border-top: 3px solid var(--accent-purple); }
+
+    .lane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+    }
+
+    .lane-badge {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-stack-color { color: var(--accent-cyan); }
+    .badge-heap-color { color: var(--accent-purple); }
+
+    .lane-meta {
+      font-size: 11px;
+      font-family: var(--font-code);
+      color: var(--text-secondary);
+    }
+
+    .lane-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      min-height: 110px;
+    }
+
+    /* Stack Frame Card */
+    .stack-frame {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .frame-title {
+      font-family: var(--font-code);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 4px;
+    }
+
+    .frame-cells-cluster {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Modern 3-Tier Memory Cell */
+    .mem-cell {
+      width: 108px;
+      background: #090d16;
+      border: 1.5px solid var(--accent-cyan);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .mem-cell.new-cell {
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.25);
+    }
+
+    /* Tier 1: & DIR */
+    .cell-tier-dir {
+      background: #141e33;
+      color: var(--accent-amber);
+      font-family: var(--font-code);
+      font-size: 9.5px;
+      font-weight: 700;
+      text-align: center;
+      padding: 3px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Tier 2: ■ VAL */
+    .cell-tier-val {
+      padding: 8px 4px;
+      text-align: center;
+      font-family: var(--font-code);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+    }
+
+    .val-primitive { color: var(--text-primary); }
+
+    /* Tier 3: * ALIAS */
+    .cell-tier-alias {
+      background: #141e33;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--accent-emerald);
+      font-family: var(--font-code);
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      padding: 3px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Heap Struct Node */
+    .heap-node {
+      background: #090d16;
+      border: 1.5px solid var(--accent-purple);
+      border-radius: 6px;
+      width: 180px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .heap-node.leak {
+      border-color: var(--accent-rose);
+      border-style: dashed;
+    }
+
+    .node-header-dir {
+      background: #1e1b4b;
+      color: var(--accent-amber);
+      font-family: var(--font-code);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .node-fields {
+      display: flex;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .subfield {
+      flex: 1;
+      padding: 6px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .subfield:first-child { border-right: 1px solid var(--border-subtle); }
+    .subfield-label { font-size: 9px; color: var(--text-muted); font-family: var(--font-code); }
+    .subfield-val { font-size: 13px; font-weight: 700; font-family: var(--font-code); color: var(--text-primary); }
+    .subfield-val.ptr { color: var(--accent-cyan); }
+
+    .node-footer-alias {
+      background: #141e33;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-family: var(--font-code);
+      color: var(--accent-emerald);
+      font-weight: 600;
+    }
+
+    .leak-badge {
+      background: var(--accent-rose);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header Navigation -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">M</div>
+      <div class="brand-title">MemoryVisualizer</div>
+      <span class="brand-tag">v1.0 · CS Core</span>
+    </div>
+
+    <!-- Central Stepper Navigation -->
+    <div class="stepper-nav">
+      <button class="btn-step" title="Reiniciar">⏮</button>
+      <button class="btn-step" title="Paso Anterior">◀ Anterior</button>
+      <div class="step-pill">Paso <strong>4</strong> de 12 · <span>Push(&amp;head, 20)</span></div>
+      <button class="btn-step primary" title="Siguiente Paso">Siguiente ▶</button>
+      <button class="btn-step" title="Auto Reproducción">▶ Auto</button>
+    </div>
+
+    <div class="header-right">
+      <span class="badge-lang">C++17 (g++)</span>
+      <button class="btn-step" style="padding: 4px 10px;">📁 Ejemplos</button>
+      <button class="btn-step" style="padding: 4px 8px;">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Split Screen Workspace -->
+  <div class="workspace">
+    
+    <!-- LEFT PANEL: CODE & CONTEXT (42%) -->
+    <div class="panel-left">
+      <div class="panel-header-tab">
+        <div>📄 linked_list.cpp</div>
+        <span>Línea activa: 7</span>
+      </div>
+
+      <!-- Syntax-Highlighted Code Editor -->
+      <div class="editor-container">
+        <div class="code-line"><span class="line-num">1</span><span class="code-content"><span class="syn-comm">#include &lt;iostream&gt;</span></span></div>
+        <div class="code-line"><span class="line-num">2</span><span class="code-content"><span class="syn-kw">struct</span> <span class="syn-type">Node</span> { <span class="syn-type">int</span> data; <span class="syn-type">Node</span>* next; };</span></div>
+        <div class="code-line"><span class="line-num">3</span><span class="code-content"></span></div>
+        <div class="code-line"><span class="line-num">4</span><span class="code-content"><span class="syn-type">void</span> <span class="syn-func">Push</span>(<span class="syn-type">Node</span>** headRef, <span class="syn-type">int</span> val) {</span></div>
+        <div class="code-line"><span class="line-num">5</span><span class="code-content">    <span class="syn-type">Node</span>* newNode = (<span class="syn-type">Node</span>*)<span class="syn-func">malloc</span>(<span class="syn-kw">sizeof</span>(<span class="syn-type">Node</span>));</span></div>
+        <div class="code-line"><span class="line-num">6</span><span class="code-content">    newNode-&gt;data = val;</span></div>
+        <div class="code-line active"><span class="line-num">7</span><span class="code-content">    newNode-&gt;next = *headRef;</span></div>
+        <div class="code-line"><span class="line-num">8</span><span class="code-content">    *headRef = newNode;</span></div>
+        <div class="code-line"><span class="line-num">9</span><span class="code-content">}</span></div>
+        <div class="code-line"><span class="line-num">10</span><span class="code-content"></span></div>
+        <div class="code-line"><span class="line-num">11</span><span class="code-content"><span class="syn-type">int</span> <span class="syn-func">main</span>() {</span></div>
+        <div class="code-line"><span class="line-num">12</span><span class="code-content">    <span class="syn-type">Node</span>* head = <span class="syn-kw">nullptr</span>;</span></div>
+        <div class="code-line"><span class="line-num">13</span><span class="code-content">    <span class="syn-func">Push</span>(&amp;head, <span class="syn-num">10</span>);</span></div>
+        <div class="code-line"><span class="line-num">14</span><span class="code-content">    <span class="syn-func">Push</span>(&amp;head, <span class="syn-num">20</span>);</span></div>
+        <div class="code-line"><span class="line-num">15</span><span class="code-content">    <span class="syn-kw">return</span> <span class="syn-num">0</span>;</span></div>
+        <div class="code-line"><span class="line-num">16</span><span class="code-content">}</span></div>
+      </div>
+
+      <!-- Pedagogical Card -->
+      <div class="context-card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div class="context-title">💡 Acción del Paso Activo</div>
+          <span class="cond-badge">*headRef != NULL ➔ TRUE</span>
+        </div>
+        <div class="context-body">
+          Se conecta el puntero <code>newNode-&gt;next</code> al nodo actual apuntado por <code>*headRef</code> (Dirección <code>0x50</code>). La lista mantiene su encadenamiento antes de actualizar la cabeza.
+        </div>
+        <div class="context-ram">
+          ⚙️ RAM: Escribe 0x50 en el subcampo 'next' de la celda 0x75 en Heap.
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: MEMORY TRACKS (58%) -->
+    <div class="panel-right" id="panel-right">
+      
+      <!-- SVG Pointer Layer -->
+      <svg id="svg-layer">
+        <defs>
+          <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#38bdf8" />
+          </marker>
+          <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#c084fc" />
+          </marker>
+          <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b" />
+          </marker>
+        </defs>
+        <g id="arrows-group"></g>
+      </svg>
+
+      <!-- STACK TRACK -->
+      <div class="lane-box stack-lane">
+        <div class="lane-header">
+          <div class="lane-badge badge-stack-color">
+            <span>📚 CARRIL STACK (Pila de Ejecución)</span>
+          </div>
+          <div class="lane-meta">2 marcos activos · Crecimiento LIFO</div>
+        </div>
+
+        <div class="lane-row">
+          
+          <!-- Frame: main() -->
+          <div class="stack-frame">
+            <div class="frame-title">
+              <span>main()</span>
+              <span style="color: var(--text-muted); font-size: 9px;">Retorno: SO</span>
+            </div>
+            <div class="frame-cells-cluster">
+              <div class="mem-cell" id="cell-head">
+                <div class="cell-tier-dir">&amp; Dir: 0x100</div>
+                <div class="cell-tier-val">0x50</div>
+                <div class="cell-tier-alias">* head</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frame: Push() [Activo] -->
+          <div class="stack-frame" style="border-color: var(--accent-cyan);">
+            <div class="frame-title">
+              <span>Push(Node**, int) [Activo]</span>
+              <span style="color: var(--accent-cyan); font-size: 9px;">Línea 7</span>
+            </div>
+            <div class="frame-cells-cluster">
+              <!-- headRef (Doble Puntero) -->
+              <div class="mem-cell" id="cell-headref">
+                <div class="cell-tier-dir">&amp; Dir: 0x108</div>
+                <div class="cell-tier-val" style="color: var(--accent-amber);">0x100</div>
+                <div class="cell-tier-alias">* headRef</div>
+              </div>
+              <!-- newNode -->
+              <div class="mem-cell new-cell" id="cell-newnode">
+                <div class="cell-tier-dir">&amp; Dir: 0x110</div>
+                <div class="cell-tier-val">0x75</div>
+                <div class="cell-tier-alias">* newNode</div>
+              </div>
+              <!-- val -->
+              <div class="mem-cell">
+                <div class="cell-tier-dir">&amp; Dir: 0x118</div>
+                <div class="cell-tier-val val-primitive">20</div>
+                <div class="cell-tier-alias">* val (copia)</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- HEAP TRACK -->
+      <div class="lane-box heap-lane">
+        <div class="lane-header">
+          <div class="lane-badge badge-heap-color">
+            <span>🧱 CARRIL HEAP (Memoria Dinámica Persistente)</span>
+          </div>
+          <div class="lane-meta">3 bloques asignados · 1 FUGA detectada</div>
+        </div>
+
+        <div class="lane-row">
+
+          <!-- Node 0x75 (Recién asignado) -->
+          <div class="heap-node" id="node-0x75" style="border-color: var(--accent-emerald);">
+            <div class="node-header-dir">
+              <span>&amp; Dir: 0x75</span>
+              <span style="color: var(--accent-emerald);">Recién creado</span>
+            </div>
+            <div class="node-fields">
+              <div class="subfield">
+                <span class="subfield-label">data</span>
+                <span class="subfield-val">20</span>
+              </div>
+              <div class="subfield" id="subfield-0x75-next">
+                <span class="subfield-label">next</span>
+                <span class="subfield-val ptr">0x50</span>
+              </div>
+            </div>
+            <div class="node-footer-alias">* *newNode</div>
+          </div>
+
+          <!-- Node 0x50 (Existente) -->
+          <div class="heap-node" id="node-0x50">
+            <div class="node-header-dir">
+              <span>&amp; Dir: 0x50</span>
+              <span style="color: var(--text-muted);">Vivo</span>
+            </div>
+            <div class="node-fields">
+              <div class="subfield">
+                <span class="subfield-label">data</span>
+                <span class="subfield-val">10</span>
+              </div>
+              <div class="subfield">
+                <span class="subfield-label">next</span>
+                <span class="subfield-val" style="color: var(--text-muted);">NULL</span>
+              </div>
+            </div>
+            <div class="node-footer-alias">* *head, *(newNode->next)</div>
+          </div>
+
+          <!-- Node 0x90 (HUÉRFANO / MEMORY LEAK) -->
+          <div class="heap-node leak" id="node-0x90">
+            <div class="node-header-dir" style="background: rgba(244, 63, 94, 0.2);">
+              <span>&amp; Dir: 0x90</span>
+              <span class="leak-badge">LEAK</span>
+            </div>
+            <div class="node-fields">
+              <div class="subfield">
+                <span class="subfield-label">data</span>
+                <span class="subfield-val" style="color: var(--accent-rose);">99</span>
+              </div>
+              <div class="subfield">
+                <span class="subfield-label">next</span>
+                <span class="subfield-val" style="color: var(--text-muted);">NULL</span>
+              </div>
+            </div>
+            <div class="node-footer-alias" style="color: var(--accent-rose); font-size: 9px;">
+              ⚠️ 0 referencias vivas
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Dynamic SVG Arrow Docking Script -->
+  <script>
+    function updateArrows() {
+      const panel = document.getElementById('panel-right');
+      const panelRect = panel.getBoundingClientRect();
+      const g = document.getElementById('arrows-group');
+      g.innerHTML = '';
+
+      function getDock(el, dockSide) {
+        const r = el.getBoundingClientRect();
+        const xRel = r.left - panelRect.left + panel.scrollLeft;
+        const yRel = r.top - panelRect.top + panel.scrollTop;
+        if (dockSide === 'top') return { x: xRel + r.width / 2, y: yRel };
+        if (dockSide === 'bottom') return { x: xRel + r.width / 2, y: yRel + r.height };
+        if (dockSide === 'left') return { x: xRel, y: yRel + r.height / 2 };
+        if (dockSide === 'right') return { x: xRel + r.width, y: yRel + r.height / 2 };
+        return { x: xRel + r.width / 2, y: yRel + r.height / 2 };
+      }
+
+      function drawCurve(fromEl, fromDock, toEl, toDock, color, marker, archType) {
+        if (!fromEl || !toEl) return;
+        const start = getDock(fromEl, fromDock);
+        const end = getDock(toEl, toDock);
+        
+        let pathD = '';
+        if (archType === 'overtop') {
+          // Arco superior (Doble puntero Stack -> Stack)
+          const midY = Math.min(start.y, end.y) - 40;
+          pathD = `M ${start.x} ${start.y} C ${start.x} ${midY}, ${end.x} ${midY}, ${end.x} ${end.y}`;
+        } else if (archType === 'vertical-down') {
+          // Curva vertical descendente Stack -> Heap
+          const dy = (end.y - start.y) * 0.5;
+          pathD = `M ${start.x} ${start.y} C ${start.x} ${start.y + dy}, ${end.x} ${end.y - dy}, ${end.x} ${end.y}`;
+        } else if (archType === 'horizontal') {
+          // Horizontal Heap -> Heap
+          const dx = (end.x - start.x) * 0.4;
+          pathD = `M ${start.x} ${start.y} C ${start.x + dx} ${start.y}, ${end.x - dx} ${end.y}, ${end.x} ${end.y}`;
+        }
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', pathD);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', color);
+        path.setAttribute('stroke-width', '2.5');
+        path.setAttribute('marker-end', `url(#${marker})`);
+        g.appendChild(path);
+      }
+
+      // 1. Doble puntero: headRef (Stack) -> head (Stack)
+      drawCurve(
+        document.getElementById('cell-headref'), 'top',
+        document.getElementById('cell-head'), 'top',
+        '#f59e0b', 'arrow-amber', 'overtop'
+      );
+
+      // 2. newNode (Stack) -> Node 0x75 (Heap)
+      drawCurve(
+        document.getElementById('cell-newnode'), 'bottom',
+        document.getElementById('node-0x75'), 'top',
+        '#38bdf8', 'arrow-cyan', 'vertical-down'
+      );
+
+      // 3. head (Stack) -> Node 0x50 (Heap)
+      drawCurve(
+        document.getElementById('cell-head'), 'bottom',
+        document.getElementById('node-0x50'), 'top',
+        '#38bdf8', 'arrow-cyan', 'vertical-down'
+      );
+
+      // 4. newNode->next (Heap 0x75) -> Node 0x50 (Heap)
+      drawCurve(
+        document.getElementById('subfield-0x75-next'), 'right',
+        document.getElementById('node-0x50'), 'left',
+        '#c084fc', 'arrow-purple', 'horizontal'
+      );
+    }
+
+    window.addEventListener('load', () => {
+      setTimeout(updateArrows, 100);
+    });
+    window.addEventListener('resize', updateArrows);
+  </script>
+</body>
+</html>
