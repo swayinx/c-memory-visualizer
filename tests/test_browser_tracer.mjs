@@ -6,7 +6,7 @@ const guardrails = require("../js/guardrails.js");
 const presets = require("../js/presets.js");
 const tracer = require("../js/browser_tracer.js");
 
-assert.equal(presets.PRESETS.length, 5, "Expected 5 curated presets");
+assert.equal(presets.PRESETS.length, 3, "Expected 3 focused presets");
 
 // 0. Simple starter preset must allocate 2 linked heap nodes with 0 leaks
 const simple = tracer.trace(presets.getById("simple-list").code, "c");
@@ -50,15 +50,53 @@ assert.ok(doubly.steps.some((s) => s.heap.some((h) => h.isDoubly)), "Expected do
 assert.ok(doubly.steps.some((s) => s.arrows.some((a) => a.colorClass === "ptr-prev")), "Expected prev arrow");
 assert.ok(doubly.steps.some((s) => s.arrows.some((a) => a.colorClass === "ptr-next")), "Expected next arrow");
 
-// 3. Binary tree must emit tree-child arrows
-const tree = tracer.trace(presets.getById("binary-tree").code, "c");
+// 3. Binary tree engine support (inline snippet)
+const treeCode = `
+#include <stdlib.h>
+struct Node {
+    int data;
+    struct Node* left;
+    struct Node* right;
+};
+struct Node* createNode(int val) {
+    struct Node* node = (struct Node*)malloc(sizeof(struct Node));
+    node->data = val;
+    node->left = NULL;
+    node->right = NULL;
+    return node;
+}
+int main() {
+    struct Node* root = createNode(42);
+    root->left = createNode(17);
+    root->right = createNode(68);
+    return 0;
+}`;
+const tree = tracer.trace(treeCode, "c");
 const lastTree = tree.steps[tree.steps.length - 1];
 assert.equal(lastTree.heap.length, 3, "Expected 3 tree nodes");
 assert.equal(lastTree.arrows.filter((a) => a.type === "tree-child").length, 2, "Expected 2 tree-child arrows");
 assert.equal(lastTree.isLeak, false, "Binary tree should have no leaks");
 
-// 4. C++ new/delete must allocate 2 nodes and end with 0 heap blocks & 0 leaks
-const cpp = tracer.trace(presets.getById("cpp-new-delete").code, "cpp");
+// 4. C++ new/delete engine support (inline snippet)
+const cppCode = `
+struct Node {
+    int data;
+    Node* next;
+};
+int main() {
+    Node* head = new Node();
+    head->data = 5;
+    head->next = new Node();
+    head->next->data = 15;
+    head->next->next = nullptr;
+    Node* second = head->next;
+    delete head;
+    head = second;
+    delete head;
+    head = nullptr;
+    return 0;
+}`;
+const cpp = tracer.trace(cppCode, "cpp");
 assert.ok(cpp.steps.some((s) => s.heap.length === 2), "Expected 2 heap nodes allocated via new");
 const lastCpp = cpp.steps[cpp.steps.length - 1];
 assert.equal(lastCpp.heap.length, 0, "Expected 0 heap blocks after delete");

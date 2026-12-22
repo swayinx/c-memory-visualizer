@@ -169,15 +169,6 @@ async function main() {
     await sleep(500);
     await client.screenshot("clean-light-doubly.png", 1440, 860);
 
-    // 5. Binary tree — Tokyo Night
-    await client.eval(`(() => {
-      setTheme("tokyo-night");
-      loadPreset("binary-tree", true);
-      stepTo(EXECUTION_STEPS.length - 1);
-    })()`);
-    await sleep(500);
-    await client.screenshot("binary-tree-tokyo.png", 1440, 860);
-
     if (consoleErrors.length) {
       throw new Error(`Console exceptions during screenshot capture: ${consoleErrors.join(" | ")}`);
     }

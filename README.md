@@ -61,12 +61,6 @@ Understanding pointers (`*p`, `**headRef`), heap lifetimes (`malloc`/`free`, `ne
       <img src="docs/screenshots/clean-light-doubly.png" alt="Doubly linked list with prev and next bidirectional arrows in Clean Light theme" />
     </td>
   </tr>
-  <tr>
-    <td align="center" colspan="2">
-      <strong>Binary Tree Layout (Tokyo Night)</strong><br />
-      <img src="docs/screenshots/binary-tree-tokyo.png" alt="Binary tree visualization with left and right child links" width="85%" />
-    </td>
-  </tr>
 </table>
 
 ---
@@ -95,10 +89,9 @@ Understanding pointers (`*p`, `**headRef`), heap lifetimes (`malloc`/`free`, `ne
 ### Curated Presets Included
 | Preset | Language | Highlights |
 | :--- | :---: | :--- |
+| **Simple Linked List (Start Here)** | `C11` | Minimal 2-node list (`10 -> 20`) with clear comments, always editable |
 | **Singly Linked List + Leak** | `C11` | Double pointer `Push(Node** headRef, int val)`, uninitialized `malloc`, and live leak on `head = NULL` |
 | **Doubly Linked List** | `C11` | Bidirectional `prev` / `next` links, `head` / `tail` tracking, and forward/reverse aliases |
-| **Binary Tree** | `C11` | Recursive/helper node allocation with automatic tree layout and `left`/`right` branches |
-| **C++ `new` / `delete`** | `C++17` | Dynamic allocation with proper cleanup ending in `0` leaks |
 
 ---
 

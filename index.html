@@ -62,9 +62,9 @@
   </script>
   
   <!-- Pedagogical Guardrails, Presets & Browser Tracer Fallback -->
-  <script src="js/guardrails.js?v=3"></script>
-  <script src="js/presets.js?v=3"></script>
-  <script src="js/browser_tracer.js?v=3"></script>
+  <script src="js/guardrails.js?v=4"></script>
+  <script src="js/presets.js?v=4"></script>
+  <script src="js/browser_tracer.js?v=4"></script>
   <link rel="stylesheet" href="vendor/codemirror/lib/codemirror.css">
   <script src="vendor/codemirror/lib/codemirror.js"></script>
   <script src="vendor/codemirror/addon/search/searchcursor.js"></script>
@@ -2615,12 +2615,73 @@
       box-shadow: 0 0 0 2px var(--color-caller);
     }
 
-    @media (max-width: 1100px) {
+    /* Unified Top-Bar Primary Run Button + Auto/Step Mode Toggle */
+    .btn-run-primary {
+      height: 32px !important;
+      padding: 0 14px !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      border-radius: 6px !important;
+      gap: 6px !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-run-primary.is-playing {
+      background: var(--color-caller) !important;
+      color: #11131a !important;
+    }
+    .run-mode-toggle {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-base);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+      height: 32px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .run-mode-btn {
+      height: 26px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .run-mode-btn:hover {
+      color: var(--text-main);
+    }
+    .run-mode-btn[aria-pressed="true"] {
+      background: var(--accent-ptr-bg);
+      color: var(--accent-ptr);
+      font-weight: 600;
+    }
+    .step-total-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-left: 4px;
+    }
+
+    @media (max-width: 1180px) {
       .step-scrubber {
         width: 72px;
       }
-      .preset-select {
-        max-width: 135px;
+      .step-total-pill {
+        display: none;
       }
     }
 
@@ -2637,8 +2698,18 @@
       </a>
     </div>
 
-    <!-- CONTROLES STEPPER CENTRALES -->
+    <!-- UNIFIED EXECUTION DECK: ONE PROMINENT RUN + AUTO/STEP + TIMELINE -->
     <div class="stepper-hub">
+      <button class="btn-action btn-run btn-run-primary" id="btn-run-code" type="button" title="Run code (Ctrl+Enter)">
+        <svg id="run-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:12px;height:12px;">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span class="btn-text" id="run-btn-label">Run</span>
+      </button>
+      <div class="run-mode-toggle" role="group" aria-label="Execution mode">
+        <button class="run-mode-btn" id="btn-run-auto" type="button" aria-pressed="true" title="Play through all steps automatically">Auto</button>
+        <button class="run-mode-btn" id="btn-run-step" type="button" aria-pressed="false" title="Advance one step at a time">Step</button>
+      </div>
       <div class="stepper-bar">
         <button class="btn-action" id="btn-first" title="Restart execution (R)" aria-label="Restart execution">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2653,14 +2724,10 @@
             <polyline points="14 18 8 12 14 6"></polyline>
           </svg>
         </button>
-        <button class="btn-action" id="btn-play" type="button" title="Play / Pause (P)" aria-label="Play / Pause" aria-pressed="false">
-          <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:12px;height:12px;">
-            <polygon points="6 4 20 12 6 20 6 4"></polygon>
-          </svg>
-        </button>
         <div class="step-display">
           <span id="step-lbl">Step</span>
           <strong id="step-cur">0</strong><span class="step-sep">/</span><span id="step-tot">0</span>
+          <span class="step-total-pill" id="step-total-pill">0 steps</span>
         </div>
         <input class="step-scrubber" id="step-scrubber" type="range" min="0" max="0" value="0" aria-label="Step timeline">
         <button class="btn-action" id="btn-next" title="Next step (→ / Space)" aria-label="Next step">
@@ -2767,12 +2834,6 @@
           <button class="btn-action editor-tab-btn vim-toggle" id="btn-toggle-vim" title="Enable Vim mode" aria-label="Enable Vim mode" aria-pressed="false">
             <img src="assets/vim-logo.svg" alt="" aria-hidden="true">
             <span id="vim-toggle-label">Vim</span>
-          </button>
-          <button class="btn-action btn-run" id="btn-run-code" title="Run &amp; visualize (Ctrl+Enter)">
-            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:11px;height:11px;">
-              <polygon points="5 3 19 12 5 21 5 3"></polygon>
-            </svg>
-            <span class="btn-text">Run</span>
           </button>
         </div>
       </div>
@@ -2953,7 +3014,11 @@
         hint_step_mode: "Editable · Pulsa Ejecutar (Ctrl+Enter) tras cambiar",
         hint_edit_mode: "Modificado · Pulsa Ejecutar (Ctrl+Enter) para actualizar",
         edit_overlay_html: "Modificado — pulsa <strong>Ejecutar</strong> (Ctrl+Enter) para actualizar la memoria.",
-        onboarding_html: `<span class="onboarding-step"><strong>1.</strong> Pulsa <strong>→</strong> o <strong>Play</strong> para recorrer el ejemplo</span><span class="onboarding-step"><strong>2.</strong> Edita el código en cualquier momento</span><span class="onboarding-step"><strong>3.</strong> Pulsa <strong>▶ Ejecutar</strong> (Ctrl+Enter) para ver tus cambios</span>`,
+        onboarding_html: `<span class="onboarding-step"><strong>1.</strong> Elige <strong>Auto</strong> o <strong>Paso</strong> y pulsa <strong>▶ Ejecutar</strong></span><span class="onboarding-step"><strong>2.</strong> Edita el código en cualquier momento</span><span class="onboarding-step"><strong>3.</strong> Pulsa <strong>▶ Ejecutar</strong> (Ctrl+Enter) para ver tus cambios</span>`,
+        run_auto_label: "Auto",
+        run_step_label: "Paso",
+        pause_label: "Pausa",
+        steps_count_pill: (n) => `${n} paso${n !== 1 ? "s" : ""}`,
         onboarding_dismiss: "Entendido",
         code_placeholder: "// Escribe código C o C++ aquí...",
         terminal_title: "Terminal y diagnósticos",
@@ -3064,7 +3129,11 @@
         hint_step_mode: "Editable · Click Run (Ctrl+Enter) after changes",
         hint_edit_mode: "Modified · Click Run (Ctrl+Enter) to update memory",
         edit_overlay_html: "Modified — click <strong>Run</strong> (Ctrl+Enter) to update memory.",
-        onboarding_html: `<span class="onboarding-step"><strong>1.</strong> Press <strong>→</strong> or <strong>Play</strong> to step through</span><span class="onboarding-step"><strong>2.</strong> Edit the code anytime</span><span class="onboarding-step"><strong>3.</strong> Click <strong>▶ Run</strong> (Ctrl+Enter) to visualize changes</span>`,
+        onboarding_html: `<span class="onboarding-step"><strong>1.</strong> Choose <strong>Auto</strong> or <strong>Step</strong> and click <strong>▶ Run</strong></span><span class="onboarding-step"><strong>2.</strong> Edit the code anytime</span><span class="onboarding-step"><strong>3.</strong> Click <strong>▶ Run</strong> (Ctrl+Enter) to see your changes</span>`,
+        run_auto_label: "Auto",
+        run_step_label: "Step",
+        pause_label: "Pause",
+        steps_count_pill: (n) => `${n} step${n !== 1 ? "s" : ""}`,
         onboarding_dismiss: "Got it",
         code_placeholder: "// Write C or C++ code here...",
         terminal_title: "Terminal & Diagnostics",
@@ -3567,6 +3636,10 @@
 
       document.getElementById("step-cur").textContent = stepPosition;
       document.getElementById("step-tot").textContent = Math.max(0, navigableSteps.length - 1);
+      const totalPill = document.getElementById("step-total-pill");
+      if (totalPill && dict.steps_count_pill) {
+        totalPill.textContent = dict.steps_count_pill(navigableSteps.length);
+      }
       const scrubber = document.getElementById("step-scrubber");
       if (scrubber) {
         scrubber.max = String(Math.max(0, navigableSteps.length - 1));
@@ -4164,39 +4237,46 @@
 
 
     let playTimer = null;
+    let runMode = "auto"; // "auto" | "step"
+
+    function setRunMode(mode) {
+      runMode = mode === "step" ? "step" : "auto";
+      if (runMode === "step") stopPlayback();
+      const autoBtn = document.getElementById("btn-run-auto");
+      const stepBtn = document.getElementById("btn-run-step");
+      const speedSel = document.getElementById("play-speed-select");
+      if (autoBtn) autoBtn.setAttribute("aria-pressed", String(runMode === "auto"));
+      if (stepBtn) stepBtn.setAttribute("aria-pressed", String(runMode === "step"));
+      if (speedSel) speedSel.hidden = runMode !== "auto";
+    }
+
+    function updatePrimaryRunButton() {
+      const dict = I18N[currentLang] || I18N.en;
+      const btn = document.getElementById("btn-run-code");
+      if (!btn || btn.disabled) return;
+      const isPlaying = Boolean(playTimer);
+      btn.classList.toggle("is-playing", isPlaying);
+      btn.setAttribute("aria-pressed", String(isPlaying));
+      btn.innerHTML = isPlaying
+        ? `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:12px;height:12px;"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg><span class="btn-text" id="run-btn-label">${dict.pause_label || "Pause"}</span>`
+        : `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:12px;height:12px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg><span class="btn-text" id="run-btn-label">${dict.run_label}</span>`;
+    }
 
     function stopPlayback() {
       if (playTimer) {
         clearInterval(playTimer);
         playTimer = null;
       }
-      const btnPlay = document.getElementById("btn-play");
-      const icon = document.getElementById("play-icon");
-      if (btnPlay) {
-        btnPlay.classList.remove("is-playing");
-        btnPlay.setAttribute("aria-pressed", "false");
-      }
-      if (icon) icon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+      updatePrimaryRunButton();
     }
 
-    function togglePlayback() {
-      if (playTimer) {
-        stopPlayback();
-        return;
-      }
+    function startAutoPlayback() {
       const navigable = getNavigableStepIndices();
       if (navigable.indexOf(currentStep) >= navigable.length - 1) {
         stepTo(navigable[0] || 0);
       }
       const speedSel = document.getElementById("play-speed-select");
       const intervalMs = Number(speedSel ? speedSel.value : 900) || 900;
-      const btnPlay = document.getElementById("btn-play");
-      const icon = document.getElementById("play-icon");
-      if (btnPlay) {
-        btnPlay.classList.add("is-playing");
-        btnPlay.setAttribute("aria-pressed", "true");
-      }
-      if (icon) icon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
       playTimer = setInterval(() => {
         const nav = getNavigableStepIndices();
         const pos = nav.indexOf(currentStep);
@@ -4206,14 +4286,52 @@
           stopPlayback();
         }
       }, intervalMs);
+      updatePrimaryRunButton();
     }
 
-    document.getElementById("btn-play").addEventListener("click", togglePlayback);
+    function togglePlayback() {
+      if (playTimer) {
+        stopPlayback();
+        return;
+      }
+      startAutoPlayback();
+    }
+
+    async function handleRunAction() {
+      // If currently playing in Auto mode, clicking Run/Pause pauses immediately
+      if (playTimer) {
+        stopPlayback();
+        return;
+      }
+      // If code was edited (or never traced), compile/trace first
+      const codeNow = codeMirrorEditor ? codeMirrorEditor.getValue() : "";
+      if (isCodeDirty || !EXECUTION_STEPS.length || codeNow !== lastTracedCode) {
+        const ok = await executeCode();
+        if (!ok) return;
+        if (runMode === "auto") {
+          startAutoPlayback();
+        } else if (EXECUTION_STEPS.length > 1) {
+          stepTo(1);
+        }
+        return;
+      }
+      // Code is clean and already traced
+      if (runMode === "auto") {
+        startAutoPlayback();
+      } else {
+        const nav = getNavigableStepIndices();
+        if (nav.indexOf(currentStep) >= nav.length - 1) stepTo(nav[0] || 0);
+        else stepForward();
+      }
+    }
+
+    document.getElementById("btn-run-auto").addEventListener("click", () => setRunMode("auto"));
+    document.getElementById("btn-run-step").addEventListener("click", () => setRunMode("step"));
 
     document.getElementById("play-speed-select").addEventListener("change", () => {
       if (playTimer) {
         stopPlayback();
-        togglePlayback();
+        startAutoPlayback();
       }
     });
 
@@ -4347,7 +4465,7 @@
         stepTo(0);
       } else if (e.key === "p" || e.key === "P") {
         e.preventDefault();
-        togglePlayback();
+        handleRunAction();
       } else if (e.key === "?") {
         e.preventDefault();
         setShortcutsOpen(shortcutsModal.hidden);
@@ -4439,8 +4557,11 @@
 
       document.getElementById("btn-skip-functions").hidden = FOLDABLE_FUNCTIONS.length === 0;
 
-      const btnPlay = document.getElementById("btn-play");
-      if (btnPlay) btnPlay.setAttribute("title", dict.play_title);
+      const runAutoBtn = document.getElementById("btn-run-auto");
+      if (runAutoBtn) runAutoBtn.textContent = dict.run_auto_label || "Auto";
+      const runStepBtn = document.getElementById("btn-run-step");
+      if (runStepBtn) runStepBtn.textContent = dict.run_step_label || "Step";
+      updatePrimaryRunButton();
       const shortcutsTitle = document.getElementById("shortcuts-title");
       if (shortcutsTitle) shortcutsTitle.textContent = dict.shortcuts_title;
       const shortcutsList = document.getElementById("shortcuts-list");
@@ -4759,7 +4880,7 @@
         matchBrackets: true,
         autoCloseBrackets: true,
         lineWrapping: false,
-        extraKeys: { "Ctrl-Enter": executeCode, "Cmd-Enter": executeCode }
+        extraKeys: { "Ctrl-Enter": handleRunAction, "Cmd-Enter": handleRunAction }
       });
       CodeMirror.on(codeMirrorEditor, "change", () => {
         codeMirrorEditor.save();
@@ -4946,7 +5067,7 @@
         setStatusBadge("error", "status_code_empty");
         terminalView = { type: "code-empty" };
         renderTerminalMessage();
-        return;
+        return false;
       }
 
       // PASO 1: Validación cliente de restricciones pedagógicas (Guardrails)
@@ -4957,7 +5078,7 @@
           setStatusBadge("guardrail", "status_guardrail");
           terminalView = { type: "guardrail", message: guardrail.error, diagnostics: guardrail.diagnostics || [] };
           renderTerminalMessage();
-          return;
+          return false;
         }
       }
 
@@ -5008,10 +5129,11 @@
             terminalView = { type: "compile-error", lang: data.lang || lang, diagnostics: parsedDiags };
             renderTerminalMessage();
           }
-          return;
+          return false;
         }
 
         applyTraceResult(code, Object.assign({}, data, { engine: "gcc" }), true);
+        return true;
 
       } catch (err) {
         // Fallback automático al intérprete pedagógico en el navegador
@@ -5019,20 +5141,22 @@
           const localRes = window.PtrScopeBrowserTracer.trace(code, lang);
           if (localRes.success) {
             applyTraceResult(code, localRes, true);
-            return;
+            return true;
           }
           openTerminal();
           setStatusBadge("error", "status_compile_error");
           terminalView = { type: "compile-error", lang: localRes.lang || lang, diagnostics: localRes.diagnostics || [] };
           renderTerminalMessage();
-          return;
+          return false;
         }
         openTerminal();
         setStatusBadge("error", "status_network_error");
         terminalView = { type: "network-error" };
         renderTerminalMessage();
+        return false;
       } finally {
         setRunButtonState(false);
+        updatePrimaryRunButton();
       }
     }
 
@@ -5052,7 +5176,7 @@
     });
 
     document.getElementById("btn-run-code").addEventListener("click", () => {
-      executeCode();
+      handleRunAction();
     });
 
     const termHeader = document.getElementById("terminal-header");
