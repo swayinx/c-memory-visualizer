@@ -7,6 +7,37 @@
 
   const PRESETS = [
     {
+      id: "simple-list",
+      lang: "c",
+      badge: "C11",
+      title: {
+        es: "Lista simple (Empieza aquí)",
+        en: "Simple Linked List (Start Here)"
+      },
+      description: {
+        es: "Dos nodos enlazados en el Heap con head->next. ¡Edita valores o añade un tercer nodo y pulsa Ejecutar!",
+        en: "Two heap nodes linked by head->next. Edit values or add a third node and press Run!"
+      },
+      code: `// Example: Simple C Linked List
+// Edit any line below and click "Run" (or press Ctrl+Enter) to visualize!
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node* next;
+};
+
+int main() {
+    struct Node* head = (struct Node*)malloc(sizeof(struct Node));
+    head->data = 10;
+    head->next = (struct Node*)malloc(sizeof(struct Node));
+    head->next->data = 20;
+    head->next->next = NULL;
+
+    return 0;
+}`
+    },
+    {
       id: "singly-leak",
       lang: "c",
       badge: "C11",

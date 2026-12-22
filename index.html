@@ -62,9 +62,9 @@
   </script>
   
   <!-- Pedagogical Guardrails, Presets & Browser Tracer Fallback -->
-  <script src="js/guardrails.js?v=2"></script>
-  <script src="js/presets.js?v=2"></script>
-  <script src="js/browser_tracer.js?v=2"></script>
+  <script src="js/guardrails.js?v=3"></script>
+  <script src="js/presets.js?v=3"></script>
+  <script src="js/browser_tracer.js?v=3"></script>
   <link rel="stylesheet" href="vendor/codemirror/lib/codemirror.css">
   <script src="vendor/codemirror/lib/codemirror.js"></script>
   <script src="vendor/codemirror/addon/search/searchcursor.js"></script>
@@ -2599,6 +2599,22 @@
       display: none !important;
     }
 
+    /* Active & caller line highlights directly inside always-editable CodeMirror */
+    .code-editor-wrapper .cm-active-trace-line {
+      background: var(--line-active-bg);
+      box-shadow: inset 3px 0 0 var(--line-active-border);
+    }
+    .code-editor-wrapper .cm-callsite-line {
+      background: var(--color-caller-bg);
+      box-shadow: inset 3px 0 0 var(--color-caller);
+    }
+    .code-editor-wrapper .cm-jump-pulse {
+      animation: jumpPulse 0.8s ease-out;
+    }
+    .btn-run.is-dirty {
+      box-shadow: 0 0 0 2px var(--color-caller);
+    }
+
     @media (max-width: 1100px) {
       .step-scrubber {
         width: 72px;
@@ -2732,22 +2748,6 @@
     <div class="editor-pane" id="editor-pane">
       <div class="tab-header">
         <div class="tab-left">
-          <div class="mode-segmented" role="group" aria-label="Editor mode">
-            <button class="mode-btn mode-trace is-active" id="btn-mode-trace" type="button" aria-pressed="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              <span id="mode-trace-label">Step</span>
-            </button>
-            <button class="mode-btn mode-edit" id="btn-mode-edit" type="button" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 20h9"></path>
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-              </svg>
-              <span id="mode-edit-label">Edit</span>
-            </button>
-          </div>
           <div class="popover-anchor" id="examples-anchor">
             <button class="btn-action examples-btn" id="btn-examples" type="button" aria-haspopup="menu" aria-expanded="false">
               <span id="examples-btn-label">Examples</span>
@@ -2757,22 +2757,22 @@
             </button>
             <div class="examples-popover" id="examples-menu" role="menu" hidden></div>
           </div>
-        </div>
-        <div class="tab-right">
-          <select id="code-lang-select" class="theme-select editor-select edit-only" title="Compiler (C11 / C++17)" hidden>
+          <select id="code-lang-select" class="theme-select editor-select" title="Compiler (C11 / C++17)">
             <option value="auto">Auto</option>
             <option value="c">C11</option>
             <option value="cpp">C++17</option>
           </select>
-          <button class="btn-action editor-tab-btn vim-toggle edit-only" id="btn-toggle-vim" title="Enable Vim mode" aria-label="Enable Vim mode" aria-pressed="false" hidden>
+        </div>
+        <div class="tab-right">
+          <button class="btn-action editor-tab-btn vim-toggle" id="btn-toggle-vim" title="Enable Vim mode" aria-label="Enable Vim mode" aria-pressed="false">
             <img src="assets/vim-logo.svg" alt="" aria-hidden="true">
             <span id="vim-toggle-label">Vim</span>
           </button>
-          <button class="btn-action btn-run edit-only" id="btn-run-code" title="Run &amp; visualize (Ctrl+Enter)" hidden>
+          <button class="btn-action btn-run" id="btn-run-code" title="Run &amp; visualize (Ctrl+Enter)">
             <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:11px;height:11px;">
               <polygon points="5 3 19 12 5 21 5 3"></polygon>
             </svg>
-            <span class="btn-text">Run &amp; Visualize</span>
+            <span class="btn-text">Run</span>
           </button>
         </div>
       </div>
@@ -2781,16 +2781,13 @@
           <div class="call-chain" id="call-chain">
             <span class="chain-callee">main()</span>
           </div>
-          <span class="subbar-hint" id="editor-mode-hint">Read-only trace · Double-click code to edit</span>
+          <span class="subbar-hint" id="editor-mode-hint">Editable · Click Run (Ctrl+Enter) after changes</span>
         </div>
         <span id="line-indicator" style="flex-shrink:0;">Ln 1</span>
       </div>
       <div class="editor-content-area">
-        <div class="code-body" id="code-container">
-          <!-- Renderizado dinámicamente -->
-        </div>
-        <div class="code-editor-wrapper" id="code-editor-wrapper" style="display: none;">
-          <textarea id="code-editor-input" class="code-editor-textarea" spellcheck="false" placeholder="// Escribe código C o C++ aquí..."></textarea>
+        <div class="code-editor-wrapper" id="code-editor-wrapper" style="display: flex;">
+          <textarea id="code-editor-input" class="code-editor-textarea" spellcheck="false" placeholder="// Write C or C++ code here, then click Run (Ctrl+Enter)..."></textarea>
         </div>
       </div>
       <div class="vim-mode-status" id="vim-mode-status" role="status" aria-live="polite" hidden>
@@ -2830,11 +2827,6 @@
 
     <!-- 2. MITAD DERECHA: MEMORIA (ARRIBA STACK, ABAJO HEAP) -->
     <div class="memory-column" id="memory-column">
-
-      <!-- STALE NOTICE WHEN IN EDIT MODE -->
-      <div class="edit-overlay-banner" id="edit-overlay-banner" hidden>
-        <span id="edit-overlay-text">Editing code — click <strong>Run &amp; Visualize</strong> (Ctrl+Enter) to update the diagram.</span>
-      </div>
 
       <!-- LIVE STEP NARRATOR -->
       <div class="step-narrator" id="step-narrator" aria-live="polite">
@@ -2958,10 +2950,10 @@
         examples_label: "Ejemplos",
         examples_new_title: "Nuevo / Código C en blanco",
         examples_new_desc: "Empieza con una plantilla mínima de struct Node y main() para probar tu código.",
-        hint_step_mode: "Solo lectura · Doble clic en el código para editar",
-        hint_edit_mode: "Editando · Ctrl+Enter para visualizar",
-        edit_overlay_html: "Estás editando código — pulsa <strong>Ejecutar</strong> (Ctrl+Enter) para actualizar la memoria.",
-        onboarding_html: `<span class="onboarding-step"><strong>1.</strong> Avanza con → o Play</span><span class="onboarding-step"><strong>2.</strong> Pasa el cursor por una flecha para seguir el puntero</span><span class="onboarding-step"><strong>3.</strong> Pulsa Editar para escribir tu propio C/C++</span>`,
+        hint_step_mode: "Editable · Pulsa Ejecutar (Ctrl+Enter) tras cambiar",
+        hint_edit_mode: "Modificado · Pulsa Ejecutar (Ctrl+Enter) para actualizar",
+        edit_overlay_html: "Modificado — pulsa <strong>Ejecutar</strong> (Ctrl+Enter) para actualizar la memoria.",
+        onboarding_html: `<span class="onboarding-step"><strong>1.</strong> Pulsa <strong>→</strong> o <strong>Play</strong> para recorrer el ejemplo</span><span class="onboarding-step"><strong>2.</strong> Edita el código en cualquier momento</span><span class="onboarding-step"><strong>3.</strong> Pulsa <strong>▶ Ejecutar</strong> (Ctrl+Enter) para ver tus cambios</span>`,
         onboarding_dismiss: "Entendido",
         code_placeholder: "// Escribe código C o C++ aquí...",
         terminal_title: "Terminal y diagnósticos",
@@ -3056,7 +3048,7 @@
         vim_label: "Vim",
         vim_modes: { normal: "NORMAL", insert: "INSERT", visual: "VISUAL", replace: "REPLACE" },
         run_title: "Run and visualize changes (Ctrl+Enter)",
-        run_label: "Run & Visualize",
+        run_label: "Run",
         run_running: "Running...",
         view_label: "View",
         lbl_arrows_guide: "Arrows & guides",
@@ -3069,10 +3061,10 @@
         examples_label: "Examples",
         examples_new_title: "New / Blank C template",
         examples_new_desc: "Start with a minimal struct Node and main() to experiment with your own pointers.",
-        hint_step_mode: "Read-only trace · Double-click code to edit",
-        hint_edit_mode: "Editing · Ctrl+Enter to visualize",
-        edit_overlay_html: "Editing code — click <strong>Run &amp; Visualize</strong> (Ctrl+Enter) to update the diagram.",
-        onboarding_html: `<span class="onboarding-step"><strong>1.</strong> Step with → or Play</span><span class="onboarding-step"><strong>2.</strong> Hover arrows to trace pointers</span><span class="onboarding-step"><strong>3.</strong> Click Edit to write your own C/C++</span>`,
+        hint_step_mode: "Editable · Click Run (Ctrl+Enter) after changes",
+        hint_edit_mode: "Modified · Click Run (Ctrl+Enter) to update memory",
+        edit_overlay_html: "Modified — click <strong>Run</strong> (Ctrl+Enter) to update memory.",
+        onboarding_html: `<span class="onboarding-step"><strong>1.</strong> Press <strong>→</strong> or <strong>Play</strong> to step through</span><span class="onboarding-step"><strong>2.</strong> Edit the code anytime</span><span class="onboarding-step"><strong>3.</strong> Click <strong>▶ Run</strong> (Ctrl+Enter) to visualize changes</span>`,
         onboarding_dismiss: "Got it",
         code_placeholder: "// Write C or C++ code here...",
         terminal_title: "Terminal & Diagnostics",
@@ -3210,79 +3202,37 @@
     const expandedFunctions = new Set();
 
     /* ==========================================================================
-       RENDERIZADO DE CÓDIGO (CON AUTO-SCROLL Y CALL SITE COMPACTO)
+       RESALTADO DE LÍNEA ACTIVA DIRECTAMENTE EN CODEMIRROR (SIEMPRE EDITABLE)
        ========================================================================== */
     // [REGION: JS_RENDER_CODE]
+    let lastActiveTraceLineIdx = -1;
+    let lastCallSiteTraceLineIdx = -1;
+
     function renderCode(activeLine, callSiteLine, scrollActive = true) {
-      const dict = I18N[currentLang] || I18N.es;
-      const container = document.getElementById("code-container");
-      container.innerHTML = CODE_LINES.map((line, idx) => {
-        const lineNo = idx + 1;
-        const containingFunction = FOLDABLE_FUNCTIONS.find(fn => lineNo > fn.start && lineNo <= fn.end);
-        if (skipFunctionSteps && containingFunction && !expandedFunctions.has(containingFunction.name)) return "";
+      if (!codeMirrorEditor) return;
+      const lineCount = codeMirrorEditor.lineCount();
 
-        const foldRegion = skipFunctionSteps ? FOLDABLE_FUNCTIONS.find(fn => lineNo === fn.start) : null;
-        const isCollapsed = foldRegion && !expandedFunctions.has(foldRegion.name);
-        const isActive = (lineNo === activeLine);
-        const activeInsideFold = foldRegion && activeLine > foldRegion.start && activeLine <= foldRegion.end;
-        const isCaller = (lineNo === callSiteLine);
-        const formatted = escapeHtml(line)
-          .replace(/\b(struct|void|int|return)\b/g, '<span class="k-kw">$1</span>')
-          .replace(/\b(Node)\b/g, '<span class="k-typ">$1</span>')
-          .replace(/\b(Push|malloc|sizeof)\b/g, '<span class="k-fn">$1</span>')
-          .replace(/\b(NULL)\b/g, '<span class="k-kw">$1</span>')
-          .replace(/\b(\d+)\b/g, '<span class="k-num">$1</span>')
-          .replace(/(\/\/.*$)/g, '<span class="k-cm">$1</span>');
+      if (lastActiveTraceLineIdx >= 0 && lastActiveTraceLineIdx < lineCount) {
+        codeMirrorEditor.removeLineClass(lastActiveTraceLineIdx, "wrap", "cm-active-trace-line");
+      }
+      if (lastCallSiteTraceLineIdx >= 0 && lastCallSiteTraceLineIdx < lineCount) {
+        codeMirrorEditor.removeLineClass(lastCallSiteTraceLineIdx, "wrap", "cm-callsite-line");
+      }
+      lastActiveTraceLineIdx = -1;
+      lastCallSiteTraceLineIdx = -1;
 
-        let tagHtml = '';
-        if (isActive) {
-          tagHtml = `<span class="row-tag tag-active" title="${dict.tag_active_title}">▶</span>`;
-        } else if (isCaller) {
-          tagHtml = `<span class="row-tag tag-caller" title="${dict.tag_caller_title(lineNo)}" onclick="jumpToLine(${lineNo})">↳ :${lineNo}</span>`;
-        }
+      if (callSiteLine && callSiteLine >= 1 && callSiteLine <= lineCount && callSiteLine !== activeLine) {
+        lastCallSiteTraceLineIdx = callSiteLine - 1;
+        codeMirrorEditor.addLineClass(lastCallSiteTraceLineIdx, "wrap", "cm-callsite-line");
+      }
+      if (activeLine && activeLine >= 1 && activeLine <= lineCount) {
+        lastActiveTraceLineIdx = activeLine - 1;
+        codeMirrorEditor.addLineClass(lastActiveTraceLineIdx, "wrap", "cm-active-trace-line");
+      }
 
-        let rowClass = 'code-row';
-        if (isActive) rowClass += ' active';
-        else if (isCaller) rowClass += ' call-site';
-        if (foldRegion) rowClass += ' function-foldable';
-
-        const foldAttrs = foldRegion
-          ? `data-fold-function="${foldRegion.name}" role="button" tabindex="0" aria-expanded="${!isCollapsed}" aria-disabled="${Boolean(activeInsideFold)}" title="${activeInsideFold ? dict.fold_finish_first(foldRegion.name) : isCollapsed ? dict.fold_expand_title(foldRegion.name) : dict.fold_collapse_title(foldRegion.name)}"`
-          : '';
-        const foldMarker = foldRegion
-          ? `<span class="function-fold-marker" aria-hidden="true">${isCollapsed ? '›' : '⌄'}</span>`
-          : '';
-        const foldSummary = isCollapsed
-          ? `<span class="fold-summary">${dict.fold_summary(foldRegion.end - foldRegion.start)}</span>`
-          : '';
-
-        return `
-          <div class="${rowClass}" id="code-row-${lineNo}" data-line="${lineNo}" ${foldAttrs}>
-            ${foldMarker}
-            <span class="row-num">${lineNo}</span>
-            <span class="row-txt">${formatted}</span>
-            ${foldSummary}
-            ${tagHtml}
-          </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll("[data-fold-function]").forEach((row) => {
-        const toggle = () => toggleFunctionFold(row.dataset.foldFunction);
-        row.addEventListener("click", toggle);
-        row.addEventListener("keydown", (event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
-          event.preventDefault();
-          event.stopPropagation();
-          toggle();
-        });
-      });
-
-      // AUTO-SCROLL SUAVE: Centra automáticamente la línea en ejecución (soporte para funciones grandes)
       const visibleLine = activeLine ?? callSiteLine;
-      const activeEl = document.getElementById(`code-row-${visibleLine}`);
-      if (activeEl && scrollActive) {
-        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (scrollActive && visibleLine && visibleLine >= 1 && visibleLine <= lineCount && !codeMirrorEditor.hasFocus()) {
+        codeMirrorEditor.scrollIntoView({ line: visibleLine - 1, ch: 0 }, 48);
       }
     }
 
@@ -3301,22 +3251,15 @@
 
     // SALTO SUAVE A CUALQUIER LÍNEA (LLAMADOR, CALLEE O DIAGNÓSTICO)
     function jumpToLine(lineNo) {
-      if (!lineNo || lineNo < 1) return;
-      const editorWrapper = document.getElementById("code-editor-wrapper");
-      if (editorWrapper && editorWrapper.style.display !== "none" && codeMirrorEditor) {
-        const target = Math.min(lineNo - 1, codeMirrorEditor.lineCount() - 1);
-        codeMirrorEditor.focus();
-        codeMirrorEditor.setSelection({ line: target, ch: 0 }, { line: target, ch: codeMirrorEditor.getLine(target).length });
-        codeMirrorEditor.scrollIntoView({ line: target, ch: 0 }, 80);
-        return;
-      }
-
-      const el = document.getElementById(`code-row-${lineNo}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.classList.add('jump-pulse');
-        setTimeout(() => el.classList.remove('jump-pulse'), 850);
-      }
+      if (!lineNo || lineNo < 1 || !codeMirrorEditor) return;
+      const target = Math.min(lineNo - 1, Math.max(0, codeMirrorEditor.lineCount() - 1));
+      codeMirrorEditor.scrollIntoView({ line: target, ch: 0 }, 80);
+      codeMirrorEditor.addLineClass(target, "wrap", "cm-jump-pulse");
+      setTimeout(() => {
+        if (codeMirrorEditor && target < codeMirrorEditor.lineCount()) {
+          codeMirrorEditor.removeLineClass(target, "wrap", "cm-jump-pulse");
+        }
+      }, 850);
     }
 
     function getActiveCodeLine(step) {
@@ -4464,8 +4407,8 @@
       if (examplesLbl) examplesLbl.textContent = dict.examples_label;
       const modeHint = document.getElementById("editor-mode-hint");
       if (modeHint) {
-        modeHint.textContent = editorCurrentMode === "edit" ? dict.hint_edit_mode : dict.hint_step_mode;
-        modeHint.classList.toggle("is-editing", editorCurrentMode === "edit");
+        modeHint.textContent = isCodeDirty ? dict.hint_edit_mode : dict.hint_step_mode;
+        modeHint.classList.toggle("is-editing", isCodeDirty);
       }
       const editOverlayTxt = document.getElementById("edit-overlay-text");
       if (editOverlayTxt) editOverlayTxt.innerHTML = dict.edit_overlay_html;
@@ -4787,6 +4730,24 @@
       renderEditor();
     }
 
+    let lastTracedCode = "";
+    let isCodeDirty = false;
+    let suppressDirtyCheck = false;
+    let currentPresetId = "simple-list";
+
+    function updateDirtyUI() {
+      const dict = I18N[currentLang] || I18N.en;
+      const runBtn = document.getElementById("btn-run-code");
+      const modeHint = document.getElementById("editor-mode-hint");
+      const editorPane = document.getElementById("editor-pane");
+      if (runBtn) runBtn.classList.toggle("is-dirty", isCodeDirty);
+      if (editorPane) editorPane.classList.toggle("is-editing", isCodeDirty);
+      if (modeHint) {
+        modeHint.textContent = isCodeDirty ? dict.hint_edit_mode : dict.hint_step_mode;
+        modeHint.classList.toggle("is-editing", isCodeDirty);
+      }
+    }
+
     function initCodeEditor() {
       const textarea = document.getElementById("code-editor-input");
       if (!textarea || !window.CodeMirror) return;
@@ -4803,6 +4764,10 @@
       CodeMirror.on(codeMirrorEditor, "change", () => {
         codeMirrorEditor.save();
         renderEditor();
+        if (!suppressDirtyCheck) {
+          isCodeDirty = codeMirrorEditor.getValue() !== lastTracedCode;
+          updateDirtyUI();
+        }
       });
       CodeMirror.on(codeMirrorEditor, "cursorActivity", renderEditor);
       CodeMirror.on(codeMirrorEditor, "vim-mode-change", (mode) => {
@@ -4814,54 +4779,8 @@
       renderEditor();
     }
 
-    let editorCurrentMode = "trace"; // "trace" | "edit"
-    let currentPresetId = "singly-leak";
-
-    function setEditorMode(mode) {
-      const dict = I18N[currentLang] || I18N.en;
-      editorCurrentMode = mode;
-      const isEdit = mode === "edit";
-      const codeContainer = document.getElementById("code-container");
-      const editorWrapper = document.getElementById("code-editor-wrapper");
-      const editorPane = document.getElementById("editor-pane");
-      const memoryCol = document.getElementById("memory-column");
-      const overlay = document.getElementById("edit-overlay-banner");
-      const btnTrace = document.getElementById("btn-mode-trace");
-      const btnEdit = document.getElementById("btn-mode-edit");
-      const modeHint = document.getElementById("editor-mode-hint");
-
-      if (isEdit) stopPlayback();
-
-      document.querySelectorAll(".edit-only").forEach((el) => { el.hidden = !isEdit; });
-      if (editorPane) editorPane.classList.toggle("is-editing", isEdit);
-      if (memoryCol) memoryCol.classList.toggle("is-stale", isEdit);
-      if (overlay) overlay.hidden = !isEdit;
-      if (btnTrace) {
-        btnTrace.classList.toggle("is-active", !isEdit);
-        btnTrace.setAttribute("aria-pressed", String(!isEdit));
-      }
-      if (btnEdit) {
-        btnEdit.classList.toggle("is-active", isEdit);
-        btnEdit.setAttribute("aria-pressed", String(isEdit));
-      }
-      if (modeHint) {
-        modeHint.textContent = isEdit ? dict.hint_edit_mode : dict.hint_step_mode;
-        modeHint.classList.toggle("is-editing", isEdit);
-      }
-
-      if (isEdit) {
-        if (codeContainer) codeContainer.style.display = "none";
-        if (editorWrapper) editorWrapper.style.display = "flex";
-        if (codeMirrorEditor) {
-          codeMirrorEditor.refresh();
-          codeMirrorEditor.focus();
-        }
-      } else {
-        if (editorWrapper) editorWrapper.style.display = "none";
-        if (codeContainer) codeContainer.style.display = "block";
-        const activeLine = getActiveCodeLine(EXECUTION_STEPS[currentStep]);
-        renderCode(activeLine, EXECUTION_STEPS[currentStep].callSite);
-      }
+    function setEditorMode() {
+      if (codeMirrorEditor) codeMirrorEditor.refresh();
     }
 
     function openTerminal() {
@@ -4924,6 +4843,9 @@
 
       CODE_LINES = code.split('\n');
       EXECUTION_STEPS = data.steps;
+      lastTracedCode = code;
+      isCodeDirty = false;
+      updateDirtyUI();
       if (data.addrMap) {
         Object.assign(ADDR_MAP, data.addrMap);
       }
@@ -4932,7 +4854,6 @@
       skipFunctionSteps = false;
       expandedFunctions.clear();
       document.querySelector(".stepper-hub").hidden = false;
-      if (switchToTrace) setEditorMode("trace");
       applyStaticTranslations();
       renderStep(0);
     }
@@ -4975,34 +4896,41 @@
       const langSelect = document.getElementById("code-lang-select");
       if (presetId === "__blank__") {
         const starter = window.PtrScopePresets?.BLANK_TEMPLATE || "";
+        suppressDirtyCheck = true;
         if (codeMirrorEditor) {
           codeMirrorEditor.setValue(starter);
           codeMirrorEditor.setOption("mode", "text/x-csrc");
         }
         if (textarea) textarea.value = starter;
+        suppressDirtyCheck = false;
         if (langSelect) langSelect.value = "c";
+        if (window.PtrScopeBrowserTracer) {
+          const t = window.PtrScopeBrowserTracer.trace(starter, "c");
+          if (t.success) applyTraceResult(starter, t, false);
+        }
         populateExamplesMenu();
-        setEditorMode("edit");
+        if (codeMirrorEditor) codeMirrorEditor.focus();
         return;
       }
       const preset = window.PtrScopePresets?.getById(presetId);
       if (!preset) return;
+      suppressDirtyCheck = true;
       if (codeMirrorEditor) {
         codeMirrorEditor.setValue(preset.code);
         codeMirrorEditor.setOption("mode", preset.lang === "cpp" ? "text/x-c++src" : "text/x-csrc");
       }
       if (textarea) textarea.value = preset.code;
+      suppressDirtyCheck = false;
       if (langSelect) langSelect.value = preset.lang;
       if (window.PtrScopeBrowserTracer) {
         const trace = window.PtrScopeBrowserTracer.trace(preset.code, preset.lang);
         if (trace.success) {
-          applyTraceResult(preset.code, trace, switchToTrace);
+          applyTraceResult(preset.code, trace, false);
           populateExamplesMenu();
           return;
         }
       }
       populateExamplesMenu();
-      setEditorMode("edit");
     }
 
     async function executeCode() {
@@ -5108,15 +5036,6 @@
       }
     }
 
-    document.getElementById("btn-mode-trace").addEventListener("click", () => {
-      setEditorMode("trace");
-    });
-    document.getElementById("btn-mode-edit").addEventListener("click", () => {
-      setEditorMode("edit");
-    });
-    document.getElementById("code-container").addEventListener("dblclick", () => {
-      if (editorCurrentMode === "trace") setEditorMode("edit");
-    });
     const dismissOnboardingBtn = document.getElementById("btn-dismiss-onboarding");
     if (dismissOnboardingBtn) {
       dismissOnboardingBtn.addEventListener("click", () => {
@@ -5190,9 +5109,9 @@
     setTheme(getStoredTheme());
     setAddrMode(getStoredAddrMode());
 
-    // 3. Cargar preset por defecto al instante
+    // 3. Cargar ejemplo inicial simple (siempre editable y listo para correr)
     populateExamplesMenu();
-    loadPreset("singly-leak", true);
+    loadPreset("simple-list", false);
 
     // 2b. Mostrar guía rápida solo en la primera visita
     try {

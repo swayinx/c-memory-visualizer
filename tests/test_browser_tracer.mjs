@@ -6,7 +6,15 @@ const guardrails = require("../js/guardrails.js");
 const presets = require("../js/presets.js");
 const tracer = require("../js/browser_tracer.js");
 
-assert.equal(presets.PRESETS.length, 4, "Expected 4 curated presets");
+assert.equal(presets.PRESETS.length, 5, "Expected 5 curated presets");
+
+// 0. Simple starter preset must allocate 2 linked heap nodes with 0 leaks
+const simple = tracer.trace(presets.getById("simple-list").code, "c");
+assert.equal(simple.success, true, `Simple preset failed: ${simple.message}`);
+const lastSimple = simple.steps[simple.steps.length - 1];
+assert.equal(lastSimple.heap.length, 2, "Expected 2 heap nodes in simple-list");
+assert.equal(lastSimple.isLeak, false, "Expected 0 leaks in simple-list");
+assert.equal(lastSimple.arrows.filter((a) => a.colorClass === "ptr-next").length, 1, "Expected 1 next arrow in simple-list");
 
 for (const preset of presets.PRESETS) {
   const g = guardrails.validateGuardrails(preset.code);
