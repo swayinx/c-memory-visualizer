@@ -126,6 +126,25 @@
       
       --shadow-cell: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       --bg-header-bar: rgba(0, 0, 0, 0.28);
+
+      --syn-kw: #fb7185;
+      --syn-typ: #38bdf8;
+      --syn-fn: #c084fc;
+      --syn-num: #fbbf24;
+      --syn-str: #34d399;
+      --syn-cm: #71717a;
+      --color-caller: #fbbf24;
+      --color-caller-bg: rgba(251, 191, 36, 0.12);
+      --color-caller-border: rgba(251, 191, 36, 0.35);
+      --color-success: #34d399;
+      --color-success-bg: rgba(52, 211, 153, 0.15);
+      --color-error: #fb7185;
+      --color-error-bg: rgba(251, 113, 133, 0.15);
+      --btn-run-bg: #10b981;
+      --btn-run-hover: #34d399;
+      --btn-run-text: #042f2e;
+      --scrollbar-thumb: #2e2e36;
+      --scrollbar-track: transparent;
     }
 
     :root[data-theme="tokyo-night"] {
@@ -140,8 +159,8 @@
       --border-focus: #7aa2f7;
       
       --text-main: #c0caf5;
-      --text-muted: #7aa2f7;
-      --text-faint: #565f89;
+      --text-muted: #9aa5ce;
+      --text-faint: #636da6;
       
       --accent-ptr: #7dcfff;
       --accent-ptr-bg: rgba(125, 207, 255, 0.1);
@@ -171,6 +190,25 @@
       
       --shadow-cell: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(122, 162, 247, 0.08);
       --bg-header-bar: rgba(0, 0, 0, 0.24);
+
+      --syn-kw: #f7768e;
+      --syn-typ: #7dcfff;
+      --syn-fn: #bb9af7;
+      --syn-num: #ff9e64;
+      --syn-str: #9ece6a;
+      --syn-cm: #636da6;
+      --color-caller: #e0af68;
+      --color-caller-bg: rgba(224, 175, 104, 0.12);
+      --color-caller-border: rgba(224, 175, 104, 0.38);
+      --color-success: #9ece6a;
+      --color-success-bg: rgba(158, 206, 106, 0.15);
+      --color-error: #f7768e;
+      --color-error-bg: rgba(247, 118, 142, 0.16);
+      --btn-run-bg: #7aa2f7;
+      --btn-run-hover: #89b4fa;
+      --btn-run-text: #15161e;
+      --scrollbar-thumb: #3b4261;
+      --scrollbar-track: transparent;
     }
 
     :root[data-theme="clean-light"] {
@@ -216,9 +254,51 @@
       
       --shadow-cell: 0 1px 3px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
       --bg-header-bar: #f1f5f9;
+
+      --syn-kw: #be123c;
+      --syn-typ: #0369a1;
+      --syn-fn: #6d28d9;
+      --syn-num: #b45309;
+      --syn-str: #047857;
+      --syn-cm: #64748b;
+      --color-caller: #b45309;
+      --color-caller-bg: rgba(180, 83, 9, 0.08);
+      --color-caller-border: rgba(180, 83, 9, 0.28);
+      --color-success: #047857;
+      --color-success-bg: rgba(4, 120, 87, 0.1);
+      --color-error: #be123c;
+      --color-error-bg: rgba(190, 18, 60, 0.1);
+      --btn-run-bg: #047857;
+      --btn-run-hover: #065f46;
+      --btn-run-text: #ffffff;
+      --scrollbar-thumb: #cbd5e1;
+      --scrollbar-track: transparent;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    *::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    *::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+    *::-webkit-scrollbar-thumb {
+      background-color: var(--scrollbar-thumb);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: var(--text-faint);
+    }
 
     html {
       overflow-x: clip;
@@ -514,15 +594,15 @@
     .workspace {
       display: flex;
       flex: 1;
-      height: calc(100vh - 44px - 26px);
+      min-height: 0;
       overflow: hidden;
     }
 
-    /* 1. MITAD IZQUIERDA: EDITOR DE CÓDIGO (40% ANCHO) */
+    /* 1. MITAD IZQUIERDA: EDITOR DE CÓDIGO (42% ANCHO) */
     /* [REGION: CSS_EDITOR] */
     .editor-pane {
-      width: 40%;
-      min-width: 360px;
+      width: 42%;
+      min-width: 340px;
       background: var(--bg-surface);
       border-right: 1px solid var(--border-base);
       display: flex;
@@ -532,24 +612,40 @@
     }
 
     .tab-header {
-      min-height: 32px;
-      border-bottom: 1px solid var(--border-base);
+      height: 36px;
+      border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 4px 10px;
-      padding: 4px 12px;
+      flex-wrap: nowrap;
+      gap: 6px;
+      padding: 0 10px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       color: var(--text-muted);
       background: var(--bg-canvas);
+      flex-shrink: 0;
+    }
+
+    .editor-subbar {
+      height: 26px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
     }
 
     .tab-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       min-width: 0;
       flex: 1 1 auto;
     }
@@ -560,23 +656,23 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 2px 7px;
-      background: rgba(255, 255, 255, 0.03);
+      padding: 1px 6px;
+      background: var(--bg-elevated);
       border-radius: 4px;
       border: 1px solid var(--border-subtle);
     }
 
     .chain-caller {
-      color: #fbbf24;
+      color: var(--color-caller);
       font-weight: 500;
       cursor: pointer;
       padding: 1px 4px;
       border-radius: 3px;
-      transition: background 0.12s ease;
+      transition: background-color 0.12s ease;
     }
 
     .chain-caller:hover {
-      background: rgba(251, 191, 36, 0.15);
+      background: var(--color-caller-bg);
       text-decoration: underline;
     }
 
@@ -591,19 +687,19 @@
       cursor: pointer;
       padding: 1px 4px;
       border-radius: 3px;
-      transition: background 0.12s ease;
+      transition: background-color 0.12s ease;
     }
 
     .chain-callee:hover {
-      background: rgba(56, 189, 248, 0.15);
+      background: var(--accent-ptr-bg);
     }
 
     .tab-right {
       display: flex;
       align-items: center;
-      gap: 7px;
-      flex: 0 1 auto;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
       justify-content: flex-end;
     }
 
@@ -682,8 +778,8 @@
     }
 
     .btn-run {
-      background: #10b981 !important;
-      color: #ffffff !important;
+      background: var(--btn-run-bg) !important;
+      color: var(--btn-run-text) !important;
       font-weight: 600;
       padding: 0 10px !important;
       width: auto !important;
@@ -692,13 +788,12 @@
       gap: 5px;
       display: inline-flex;
       align-items: center;
-      box-shadow: 0 1px 2px rgba(16, 185, 129, 0.25);
       border: none;
       cursor: pointer;
     }
 
     .btn-run:hover:not(:disabled) {
-      background: #059669 !important;
+      background: var(--btn-run-hover) !important;
     }
 
     .btn-run:disabled {
@@ -731,6 +826,18 @@
     .code-editor-wrapper .CodeMirror-gutters { background: var(--bg-surface); border-right: 1px solid var(--border-subtle); }
     .code-editor-wrapper .CodeMirror-linenumber { color: var(--text-faint); padding: 0 10px 0 8px; }
     .code-editor-wrapper .CodeMirror-cursor { border-left-color: var(--text-main); }
+    .code-editor-wrapper .CodeMirror-selected { background: var(--line-active-bg) !important; }
+    .code-editor-wrapper .CodeMirror-matchingbracket { color: var(--accent-ptr) !important; text-decoration: underline; }
+    .code-editor-wrapper .cm-keyword { color: var(--syn-kw); font-weight: 500; }
+    .code-editor-wrapper .cm-type { color: var(--syn-typ); }
+    .code-editor-wrapper .cm-builtin { color: var(--syn-typ); }
+    .code-editor-wrapper .cm-def { color: var(--syn-fn); font-weight: 500; }
+    .code-editor-wrapper .cm-variable-2 { color: var(--text-main); }
+    .code-editor-wrapper .cm-number { color: var(--syn-num); }
+    .code-editor-wrapper .cm-atom { color: var(--syn-num); }
+    .code-editor-wrapper .cm-string { color: var(--syn-str); }
+    .code-editor-wrapper .cm-comment { color: var(--syn-cm); font-style: italic; }
+    .code-editor-wrapper .cm-meta { color: var(--syn-fn); }
     .vim-mode-status {
       height: 24px;
       flex: 0 0 24px;
@@ -808,18 +915,18 @@
     }
 
     .terminal-status-badge.status-success {
-      background: rgba(16, 185, 129, 0.18);
-      color: #10b981;
+      background: var(--color-success-bg);
+      color: var(--color-success);
     }
 
     .terminal-status-badge.status-error {
-      background: rgba(244, 63, 94, 0.18);
-      color: #f43f5e;
+      background: var(--color-error-bg);
+      color: var(--color-error);
     }
 
     .terminal-status-badge.status-guardrail {
-      background: rgba(245, 158, 11, 0.18);
-      color: #f59e0b;
+      background: var(--color-caller-bg);
+      color: var(--color-caller);
     }
 
     .terminal-actions {
@@ -861,8 +968,8 @@
     }
 
     .guardrail-alert {
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      background: rgba(245, 158, 11, 0.06);
+      border: 1px solid var(--color-caller-border);
+      background: var(--color-caller-bg);
       border-radius: 5px;
       padding: 10px 12px;
       margin-bottom: 6px;
@@ -870,7 +977,7 @@
 
     .guardrail-alert-title {
       font-weight: 700;
-      color: #f59e0b;
+      color: var(--color-caller);
       margin-bottom: 6px;
       display: flex;
       align-items: center;
@@ -888,11 +995,11 @@
       gap: 8px;
       margin-bottom: 6px;
       font-weight: 600;
-      color: #f43f5e;
+      color: var(--color-error);
     }
 
     .compiler-badge {
-      background: rgba(244, 63, 94, 0.15);
+      background: var(--color-error-bg);
       padding: 1px 6px;
       border-radius: 3px;
       font-size: 10px;
@@ -911,23 +1018,23 @@
       gap: 8px;
       padding: 4px 8px;
       border-radius: 4px;
-      background: rgba(244, 63, 94, 0.08);
-      border-left: 3px solid #f43f5e;
+      background: var(--color-error-bg);
+      border-left: 3px solid var(--color-error);
       cursor: pointer;
-      transition: background 0.1s ease;
+      transition: opacity 0.1s ease;
     }
 
     .terminal-diag-item:hover {
-      background: rgba(244, 63, 94, 0.16);
+      opacity: 0.9;
     }
 
     .terminal-diag-item.is-warning {
-      background: rgba(245, 158, 11, 0.08);
-      border-left-color: #f59e0b;
+      background: var(--color-caller-bg);
+      border-left-color: var(--color-caller);
     }
 
     .terminal-diag-item.is-warning:hover {
-      background: rgba(245, 158, 11, 0.16);
+      opacity: 0.9;
     }
 
     .diag-loc {
@@ -938,11 +1045,11 @@
 
     .diag-sev {
       font-weight: 700;
-      color: #f43f5e;
+      color: var(--color-error);
     }
 
     .terminal-diag-item.is-warning .diag-sev {
-      color: #f59e0b;
+      color: var(--color-caller);
     }
 
     .diag-text {
@@ -953,7 +1060,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      color: #10b981;
+      color: var(--color-success);
     }
 
     .success-line strong {
@@ -969,6 +1076,7 @@
     .code-body {
       flex: 1;
       overflow-y: auto;
+      overflow-x: auto;
       padding: 8px 0;
       font-family: 'JetBrains Mono', monospace;
       font-size: 12.5px;
@@ -980,9 +1088,11 @@
     .code-row {
       display: flex;
       align-items: center;
-      padding: 0 16px;
+      gap: 10px;
+      padding: 0 12px;
+      min-width: max-content;
       position: relative;
-      transition: background 0.1s ease;
+      transition: background-color 0.1s ease;
     }
 
     /* LÍNEA ACTIVA (DONDE ESTÁ EL CPU AHORA MISMO) */
@@ -1002,7 +1112,7 @@
 
     /* SITIO DE LLAMADA (CALL SITE: QUIÉN INVOCÓ ESTA FUNCIÓN) */
     .code-row.call-site {
-      background: rgba(251, 191, 36, 0.07);
+      background: var(--color-caller-bg);
     }
 
     .code-row.call-site::before {
@@ -1012,7 +1122,7 @@
       top: 0;
       bottom: 0;
       width: 3px;
-      background: #fbbf24;
+      background: var(--color-caller);
     }
 
     .code-row.function-foldable {
@@ -1078,22 +1188,23 @@
     }
 
     .tag-caller {
-      color: #fbbf24;
-      background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: var(--color-caller);
+      background: var(--color-caller-bg);
+      border: 1px solid var(--color-caller-border);
       cursor: pointer;
-      transition: background 0.12s ease;
+      transition: opacity 0.12s ease;
     }
 
     .tag-caller:hover {
-      background: rgba(251, 191, 36, 0.22);
+      opacity: 0.85;
     }
 
     .row-num {
-      width: 30px;
+      width: 28px;
+      flex-shrink: 0;
       color: var(--text-faint);
       text-align: right;
-      padding-right: 14px;
+      padding-right: 4px;
       user-select: none;
       font-size: 11px;
     }
@@ -1101,15 +1212,16 @@
     .row-txt {
       white-space: pre;
       color: var(--text-main);
+      flex: 1 0 auto;
     }
 
-    /* SINTAXIS C11 */
-    .k-kw { color: #f43f5e; font-weight: 500; }
-    .k-typ { color: #38bdf8; }
-    .k-fn { color: #c084fc; font-weight: 500; }
-    .k-num { color: #fbbf24; }
-    .k-cm { color: var(--text-faint); font-style: italic; }
-    .k-str { color: #34d399; }
+    /* SINTAXIS C11 / C++17 (tokenizada por tema) */
+    .k-kw { color: var(--syn-kw); font-weight: 500; }
+    .k-typ { color: var(--syn-typ); }
+    .k-fn { color: var(--syn-fn); font-weight: 500; }
+    .k-num { color: var(--syn-num); }
+    .k-cm { color: var(--syn-cm); font-style: italic; }
+    .k-str { color: var(--syn-str); }
     .stepper-hub[hidden] { display: none; }
 
     /* 2. MITAD DERECHA: MEMORIA (60% ANCHO, DIVIDIDO EN STACK ARRIBA Y HEAP ABAJO) */
@@ -1126,26 +1238,48 @@
       background-size: 18px 18px;
     }
 
-    /* En ventana partida, deja de comprimir código y memoria en dos columnas.
-       La memoria ocupa el ancho completo para conservar espacio para sus nodos y flechas. */
-    @media (max-width: 1200px) {
+    /* En pantallas estrechas (<=900px), apila editor y memoria en vertical. */
+    @media (max-width: 900px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+      header {
+        height: auto;
+        min-height: 44px;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 12px;
+      }
       .workspace {
         flex-direction: column;
+        height: auto;
+        overflow: visible;
       }
-
       .editor-pane {
         width: 100%;
-        height: 40%;
-        flex: 0 0 40%;
+        min-width: 0;
+        height: auto;
+        min-height: 360px;
+        flex: 0 0 auto;
         border-right: 0;
         border-bottom: 1px solid var(--border-base);
       }
-
       .memory-column {
         width: 100%;
-        height: 60%;
-        flex: 1 1 60%;
-        min-height: 0;
+        height: auto;
+        min-height: 440px;
+        flex: 1 1 auto;
+      }
+      .tab-header {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 36px;
+        padding: 6px 10px;
+      }
+      .tab-right {
+        flex-wrap: wrap;
       }
     }
 
@@ -1275,6 +1409,9 @@
     }
     polygon.ptr-prev, circle.ptr-prev {
       fill: var(--color-ptr-prev) !important;
+    }
+    polygon.ptr-tail, circle.ptr-tail {
+      fill: var(--color-ptr-tail) !important;
     }
 
     /* AISLAMIENTO INTERACTIVO EN HOVER (DIMMING DE FLECHAS NO ACTIVAS) */
@@ -1446,7 +1583,7 @@
       flex-direction: column;
       gap: 8px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       position: relative;
       z-index: 6;
     }
@@ -1513,9 +1650,9 @@
     }
 
     .frame-badge.is-caller {
-      color: #fbbf24;
-      border-color: rgba(251, 191, 36, 0.4);
-      background: rgba(251, 191, 36, 0.08);
+      color: var(--color-caller);
+      border-color: var(--color-caller-border);
+      background: var(--color-caller-bg);
     }
 
     .frame-badge.is-active {
@@ -1551,7 +1688,7 @@
       flex-direction: column;
       overflow: hidden;
       box-shadow: var(--shadow-cell);
-      transition: all 0.12s ease;
+      transition: border-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
       cursor: default;
     }
 
@@ -1637,6 +1774,9 @@
       color: var(--text-faint);
       font-size: 11px;
     }
+    .tier-val.is-ptr.is-null::before {
+      opacity: 0.25;
+    }
 
     /* ZONA 3 (ABAJO) */
     .tier-aliases {
@@ -1673,7 +1813,7 @@
       flex-direction: column;
       overflow: hidden;
       box-shadow: var(--shadow-cell);
-      transition: all 0.12s ease;
+      transition: border-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
       cursor: default;
       position: relative;
       z-index: 6;
@@ -1894,11 +2034,39 @@
     }
 
     .step-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
       width: 112px;
       height: 4px;
-      accent-color: var(--accent-ptr);
+      border-radius: 999px;
+      background: var(--border-base);
       cursor: pointer;
-      margin: 0 6px;
+      margin: 0 8px;
+      outline: none;
+    }
+    .step-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-ptr);
+      border: 2px solid var(--bg-elevated);
+      box-shadow: 0 0 0 1px var(--border-base);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .step-scrubber::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .step-scrubber::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-ptr);
+      border: 2px solid var(--bg-elevated);
+      box-shadow: 0 0 0 1px var(--border-base);
+      cursor: pointer;
     }
 
     .speed-select {
@@ -2010,47 +2178,6 @@
       }
       .preset-select {
         max-width: 135px;
-      }
-    }
-
-    @media (max-width: 960px) {
-      body {
-        height: auto;
-        min-height: 100vh;
-        overflow-y: auto;
-      }
-      header {
-        height: auto;
-        min-height: 44px;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding: 8px 12px;
-      }
-      .workspace {
-        grid-template-columns: 1fr;
-        display: flex;
-        flex-direction: column;
-        height: auto;
-      }
-      .editor-pane {
-        width: 100%;
-        min-height: 360px;
-        border-right: none;
-        border-bottom: 1px solid var(--border-base);
-      }
-      .memory-column {
-        width: 100%;
-        min-height: 420px;
-      }
-      .tab-header {
-        flex-wrap: wrap;
-        height: auto;
-        min-height: 36px;
-        padding: 6px 10px;
-        gap: 6px;
-      }
-      .tab-right {
-        flex-wrap: wrap;
       }
     }
 
@@ -2169,17 +2296,14 @@
     <div class="editor-pane">
       <div class="tab-header">
         <div class="tab-left">
-          <div class="call-chain" id="call-chain">
-            <span class="chain-callee">main()</span>
-          </div>
-        </div>
-        <div class="tab-right">
           <select id="preset-select" class="theme-select editor-select preset-select" title="Load example preset" aria-label="Load example preset"></select>
           <select id="code-lang-select" class="theme-select editor-select" title="Compiler (C11 / C++17)">
             <option value="auto">Auto (C/C++)</option>
             <option value="c">C (C11)</option>
             <option value="cpp">C++ (C++17)</option>
           </select>
+        </div>
+        <div class="tab-right">
           <button class="btn-action editor-tab-btn" id="btn-toggle-edit" title="Toggle edit mode" aria-label="Edit mode">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:13px;height:13px;">
               <path d="M12 20h9"></path>
@@ -2197,8 +2321,13 @@
             </svg>
             <span class="btn-text">Run</span>
           </button>
-          <span id="line-indicator">Ln 1</span>
         </div>
+      </div>
+      <div class="editor-subbar">
+        <div class="call-chain" id="call-chain">
+          <span class="chain-callee">main()</span>
+        </div>
+        <span id="line-indicator">Ln 1</span>
       </div>
       <div class="editor-content-area">
         <div class="code-body" id="code-container">
@@ -3028,13 +3157,14 @@
       const justResumed = prevStep && prevStep.isExiting && !s.callSite;
 
       const sg = document.getElementById("stack-grid");
-      sg.innerHTML = s.stack.map(frame => {
+      sg.innerHTML = s.stack.map((frame, frameIndex) => {
+        const isTopFrame = frameIndex === s.stack.length - 1;
         let badgeText = dict.badge_active;
         let badgeClass = "is-active";
         let frameExtraClass = "";
 
-        if (s.callSite) {
-          if (frame.frame.includes("Push")) {
+        if (s.stack.length > 1) {
+          if (isTopFrame) {
             if (s.isExiting || frame.isExiting) {
               badgeText = dict.badge_exiting;
               badgeClass = "is-exiting";
@@ -3043,11 +3173,11 @@
               badgeText = dict.badge_active;
               badgeClass = "is-active";
             }
-          } else if (frame.frame.includes("main")) {
+          } else {
             badgeText = dict.badge_waiting;
             badgeClass = "is-caller";
           }
-        } else if (justResumed && frame.frame.includes("main")) {
+        } else if (justResumed) {
           frameExtraClass = "is-resumed";
           badgeText = dict.badge_active;
           badgeClass = "is-active";
@@ -3067,7 +3197,7 @@
                   <span class="addr-bytes">${c.bytes ?? 8}B</span>
                 </div>
                 <div class="tier-val ${c.isPtr ? 'is-ptr' : ''} ${c.isNull ? 'is-null' : ''} ${c.ptrClass || ''}">
-                  ${c.isPtr ? formatAddr(c.val) : c.val}
+                  ${c.isNull ? 'NULL' : (c.isPtr ? formatAddr(c.val) : c.val)}
                 </div>
                 <div class="tier-aliases">
                   ${c.aliases.map(a => {
