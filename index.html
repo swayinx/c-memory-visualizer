@@ -3,7 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MemoryVisualizer · Trazador de Memoria Física (C/C++ x86_64)</title>
+  <title>PtrScope — Interactive C/C++ Pointer, Stack &amp; Heap Memory Visualizer</title>
+  <meta name="description" content="PtrScope is an interactive C and C++ memory visualizer that traces stack frames, heap allocations, pointer arrows, aliases, and memory leaks step by step in your browser or with GCC/GDB.">
+  <meta name="keywords" content="C pointer visualizer, C++ memory visualizer, stack and heap visualizer, linked list visualizer, memory leak detector, GDB tracer, data structures visualization, PtrScope">
+  <meta name="author" content="swayinx">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1a1b26">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="canonical" href="https://c-memory-visualizer.vercel.app/">
+
+  <!-- OpenGraph / Social Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PtrScope">
+  <meta property="og:title" content="PtrScope — Interactive C/C++ Pointer, Stack &amp; Heap Memory Visualizer">
+  <meta property="og:description" content="Visualize C/C++ pointers, stack frames, heap blocks, linked lists, binary trees, and memory leaks step by step directly in the browser.">
+  <meta property="og:url" content="https://c-memory-visualizer.vercel.app/">
+  <meta property="og:image" content="https://c-memory-visualizer.vercel.app/docs/screenshots/og-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PtrScope — C/C++ Pointer &amp; Memory Visualizer">
+  <meta name="twitter:description" content="Step-by-step interactive visualization of C/C++ stack, heap, pointers, aliases, and memory leaks.">
+  <meta name="twitter:image" content="https://c-memory-visualizer.vercel.app/docs/screenshots/og-preview.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PtrScope",
+    "alternateName": "C Memory Visualizer",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web Browser, Linux",
+    "url": "https://c-memory-visualizer.vercel.app/",
+    "codeRepository": "https://github.com/swayinx/c-memory-visualizer",
+    "description": "Interactive C and C++ pointer, stack, and heap memory visualizer with step-by-step execution tracing, leak detection, and dual browser/GDB engines.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
 
   <!-- BLINDAJE INMEDIATO DE TEMA E IDIOMA: Aplica el tema e idioma persistentes antes de pintar el primer pixel -->
   <script>
@@ -11,26 +45,34 @@
       try {
         var t = localStorage.getItem("memvis_theme") || sessionStorage.getItem("memvis_theme") || "tokyo-night";
         document.documentElement.setAttribute("data-theme", t);
-        var l = localStorage.getItem("memvis_lang") || sessionStorage.getItem("memvis_lang") || "es";
+        var l = localStorage.getItem("memvis_lang") || sessionStorage.getItem("memvis_lang") || "en";
         document.documentElement.setAttribute("lang", l);
-        // Si hay parametros residuales en la URL de sesiones previas, eliminarlos de inmediato sin recargar
+        // Preservar ?api= si el usuario conecta un backend remoto GCC/GDB
         if (window.location.search) {
-          window.history.replaceState({}, document.title, window.location.pathname);
+          var params = new URLSearchParams(window.location.search);
+          var apiUrl = params.get("api");
+          if (apiUrl) {
+            localStorage.setItem("ptrscope_api_url", apiUrl);
+          } else {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
         }
       } catch(e) {}
     })();
   </script>
   
-  <!-- Pedagogical Guardrails & Language Engine -->
+  <!-- Pedagogical Guardrails, Presets & Browser Tracer Fallback -->
   <script src="js/guardrails.js"></script>
-  <link rel="stylesheet" href="node_modules/codemirror/lib/codemirror.css">
-  <script src="node_modules/codemirror/lib/codemirror.js"></script>
-  <script src="node_modules/codemirror/addon/search/searchcursor.js"></script>
-  <script src="node_modules/codemirror/addon/dialog/dialog.js"></script>
-  <script src="node_modules/codemirror/addon/edit/matchbrackets.js"></script>
-  <script src="node_modules/codemirror/addon/edit/closebrackets.js"></script>
-  <script src="node_modules/codemirror/mode/clike/clike.js"></script>
-  <script src="node_modules/cm5-vim/vim.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/browser_tracer.js"></script>
+  <link rel="stylesheet" href="vendor/codemirror/lib/codemirror.css">
+  <script src="vendor/codemirror/lib/codemirror.js"></script>
+  <script src="vendor/codemirror/addon/search/searchcursor.js"></script>
+  <script src="vendor/codemirror/addon/dialog/dialog.js"></script>
+  <script src="vendor/codemirror/addon/edit/matchbrackets.js"></script>
+  <script src="vendor/codemirror/addon/edit/closebrackets.js"></script>
+  <script src="vendor/codemirror/mode/clike/clike.js"></script>
+  <script src="vendor/codemirror/vim.js"></script>
   
   <!-- Tipografía de Ingeniería: JetBrains Mono (Código y Celdas) e Inter (UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,6 +220,10 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html {
+      overflow-x: clip;
+    }
+
     body {
       background-color: var(--bg-canvas);
       color: var(--text-main);
@@ -185,11 +231,32 @@
       height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      overflow-x: clip;
+      overflow-y: hidden;
       font-size: 13px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    /* Accessible instant focus rings */
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    .cell-register:focus-visible,
+    .field-slot:focus-visible {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
 
     /* ==========================================================================
@@ -284,7 +351,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.12s ease;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
       line-height: 1;
     }
 
@@ -1790,6 +1857,203 @@
       color: var(--accent-warn);
     }
 
+    /* PtrScope UX Enhancements: brand link, play/speed, scrubber, preset select, shortcuts modal */
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-gh-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border-base);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .brand-gh-link:hover {
+      color: var(--text-main);
+      border-color: var(--border-focus);
+      background: var(--bg-hover);
+    }
+
+    .step-scrubber {
+      width: 112px;
+      height: 4px;
+      accent-color: var(--accent-ptr);
+      cursor: pointer;
+      margin: 0 6px;
+    }
+
+    .speed-select {
+      height: 26px;
+      padding: 0 6px;
+      font-size: 10.5px;
+      font-family: 'JetBrains Mono', monospace;
+      background: transparent;
+      border: none;
+      border-left: 1px solid var(--border-base);
+      border-radius: 0;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .speed-select:hover {
+      color: var(--text-main);
+    }
+
+    #btn-play.is-playing {
+      color: var(--accent-ptr);
+      background: var(--accent-ptr-bg);
+    }
+
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      border: 1px solid var(--border-base);
+      background: var(--bg-elevated);
+      color: var(--accent-alias);
+      margin-left: 4px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none !important;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-base);
+      border-radius: 10px;
+      padding: 18px 20px;
+      color: var(--text-main);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .shortcut-list {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 14px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .shortcut-list kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-base);
+      color: var(--text-main);
+      justify-self: start;
+    }
+
+    .shortcut-list span {
+      color: var(--text-muted);
+    }
+
+    .preset-select {
+      max-width: 185px;
+    }
+
+    @media (max-width: 1100px) {
+      .step-scrubber {
+        width: 72px;
+      }
+      .preset-select {
+        max-width: 135px;
+      }
+    }
+
+    @media (max-width: 960px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+      header {
+        height: auto;
+        min-height: 44px;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 12px;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        display: flex;
+        flex-direction: column;
+        height: auto;
+      }
+      .editor-pane {
+        width: 100%;
+        min-height: 360px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-base);
+      }
+      .memory-column {
+        width: 100%;
+        min-height: 420px;
+      }
+      .tab-header {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 36px;
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .tab-right {
+        flex-wrap: wrap;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1797,14 +2061,16 @@
   <!-- TOP COMMAND BAR -->
   <header>
     <div class="brand-group">
-      <div class="brand-mark">M</div>
-      <span class="brand-name">MemoryVisualizer</span>
+      <a class="brand-link" href="./" title="PtrScope — C/C++ Pointer &amp; Memory Visualizer">
+        <img class="brand-icon" src="assets/favicon.svg" alt="PtrScope logo" width="22" height="22">
+        <span class="brand-name">PtrScope</span>
+      </a>
     </div>
 
     <!-- CONTROLES STEPPER CENTRALES -->
     <div class="stepper-hub">
       <div class="stepper-bar">
-        <button class="btn-action" id="btn-first" title="Reiniciar ejecución (R)">
+        <button class="btn-action" id="btn-first" title="Restart execution (R)" aria-label="Restart execution">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 11a8 8 0 0 0-14.8-4.3L3 9"></path>
             <path d="M3 4v5h5"></path>
@@ -1812,29 +2078,40 @@
             <path d="M21 20v-5h-5"></path>
           </svg>
         </button>
-        <button class="btn-action" id="btn-prev" title="Paso anterior (←)">
+        <button class="btn-action" id="btn-prev" title="Previous step (←)" aria-label="Previous step">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="14 18 8 12 14 6"></polyline>
           </svg>
         </button>
+        <button class="btn-action" id="btn-play" type="button" title="Play / Pause (P)" aria-label="Play / Pause" aria-pressed="false">
+          <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:12px;height:12px;">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </button>
         <div class="step-display">
-          <span id="step-lbl">Paso</span>
-          <strong id="step-cur">0</strong><span class="step-sep">/</span><span id="step-tot">15</span>
+          <span id="step-lbl">Step</span>
+          <strong id="step-cur">0</strong><span class="step-sep">/</span><span id="step-tot">0</span>
         </div>
-        <button class="btn-action" id="btn-next" title="Paso siguiente (→ / Espacio)">
+        <input class="step-scrubber" id="step-scrubber" type="range" min="0" max="0" value="0" aria-label="Step timeline">
+        <button class="btn-action" id="btn-next" title="Next step (→ / Space)" aria-label="Next step">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="10 18 16 12 10 6"></polyline>
           </svg>
         </button>
+        <select id="play-speed-select" class="speed-select" title="Playback speed" aria-label="Playback speed">
+          <option value="1500">0.5x</option>
+          <option value="900" selected>1x</option>
+          <option value="450">2x</option>
+        </select>
       </div>
       <button class="btn-action function-skip-toggle" id="btn-skip-functions" type="button" aria-pressed="false">
-        <span id="skip-functions-label">Omitir funciones</span>
+        <span id="skip-functions-label">Skip functions</span>
       </button>
     </div>
 
-    <!-- SELECTORES DE CONTROL (IDIOMA, MODO DE MEMORIA Y TEMA) -->
+    <!-- SELECTORES DE CONTROL (IDIOMA, MODO DE MEMORIA, TEMA, ATAJOS, GITHUB) -->
     <div style="display: flex; gap: 8px; align-items: center;">
-      <button class="btn-action easy-mode-toggle" id="btn-easy-mode" type="button" aria-label="Ocultar guía y flechas" aria-pressed="true">
+      <button class="btn-action easy-mode-toggle" id="btn-easy-mode" type="button" aria-label="Hide guide and arrows" aria-pressed="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path class="easy-icon-rays" d="M12 1.5v2m-7.1.9 1.4 1.4M2.5 11h2m15 0h2m-4.3-7.2-1.4 1.4"></path>
           <path class="easy-icon-bulb" d="M8 14.2a6 6 0 1 1 8 0c-.8.7-1 1.5-1 2.8H9c0-1.3-.2-2.1-1-2.8Z"></path>
@@ -1842,23 +2119,23 @@
         </svg>
       </button>
       <div class="theme-picker" id="lang-picker">
-        <button id="lang-select" class="theme-select icon-select" type="button" title="Idioma / Language" aria-label="Idioma / Language" aria-haspopup="menu" aria-expanded="false">
+        <button id="lang-select" class="theme-select icon-select" type="button" title="Language / Idioma" aria-label="Language / Idioma" aria-haspopup="menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"></circle>
             <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
           </svg>
         </button>
         <div class="theme-picker-menu" id="lang-menu" role="menu" hidden>
-          <button class="theme-option lang-option" type="button" role="menuitemradio" data-lang="es" aria-checked="true">Español</button>
-          <button class="theme-option lang-option" type="button" role="menuitemradio" data-lang="en" aria-checked="false">English</button>
+          <button class="theme-option lang-option" type="button" role="menuitemradio" data-lang="es" aria-checked="false">Español</button>
+          <button class="theme-option lang-option" type="button" role="menuitemradio" data-lang="en" aria-checked="true">English</button>
         </div>
       </div>
-      <select id="addr-mode-select" class="theme-select" title="Formato de direcciones de memoria">
-        <option value="segmented">Pedagógico (S100 / H100)</option>
-        <option value="human-hex">Hex Corto (0x7038 / 0x2010)</option>
+      <select id="addr-mode-select" class="theme-select" title="Memory address format">
+        <option value="segmented">Pedagogical (S100 / H100)</option>
+        <option value="human-hex">Short Hex (0x7038 / 0x2010)</option>
       </select>
       <div class="theme-picker" id="theme-picker">
-        <button id="theme-select" class="theme-select icon-select" type="button" title="Tema visual" aria-label="Tema visual" aria-haspopup="menu" aria-expanded="false">
+        <button id="theme-select" class="theme-select icon-select" type="button" title="Visual theme" aria-label="Visual theme" aria-haspopup="menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.7 1.7 0 0 1 1.2-2.9H18a3 3 0 0 0 3-3c0-4.8-4-8.7-9-8.7Z"></path>
             <circle cx="7.5" cy="11" r=".8" fill="currentColor"></circle>
@@ -1870,9 +2147,17 @@
         <div class="theme-picker-menu" id="theme-menu" role="menu" hidden>
           <button class="theme-option" type="button" role="menuitemradio" data-theme="tokyo-night" aria-checked="true">Tokyo Night</button>
           <button class="theme-option" type="button" role="menuitemradio" data-theme="dark-pro" aria-checked="false">Dark Pro</button>
-          <button class="theme-option" type="button" role="menuitemradio" data-theme="clean-light" aria-checked="false">Blanco Puro</button>
+          <button class="theme-option" type="button" role="menuitemradio" data-theme="clean-light" aria-checked="false">Clean Light</button>
         </div>
       </div>
+      <button class="btn-action easy-mode-toggle" id="btn-shortcuts" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+        <span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;">?</span>
+      </button>
+      <a class="brand-gh-link" href="https://github.com/swayinx/c-memory-visualizer" target="_blank" rel="noopener noreferrer" title="GitHub Repository" aria-label="GitHub Repository">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:15px;height:15px;">
+          <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.88-2.78.62-3.37-1.2-3.37-1.2-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.9 1.56 2.35 1.11 2.92.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"></path>
+        </svg>
+      </a>
     </div>
   </header>
 
@@ -1889,29 +2174,30 @@
           </div>
         </div>
         <div class="tab-right">
-          <select id="code-lang-select" class="theme-select editor-select" title="Compilador (C11 / C++17)">
+          <select id="preset-select" class="theme-select editor-select preset-select" title="Load example preset" aria-label="Load example preset"></select>
+          <select id="code-lang-select" class="theme-select editor-select" title="Compiler (C11 / C++17)">
             <option value="auto">Auto (C/C++)</option>
             <option value="c">C (C11)</option>
             <option value="cpp">C++ (C++17)</option>
           </select>
-          <button class="btn-action editor-tab-btn" id="btn-toggle-edit" title="Alternar entre modo visualizador y edición" aria-label="Modo edición">
+          <button class="btn-action editor-tab-btn" id="btn-toggle-edit" title="Toggle edit mode" aria-label="Edit mode">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:13px;height:13px;">
               <path d="M12 20h9"></path>
               <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
             </svg>
-            <span class="btn-text" id="toggle-edit-label">Editar</span>
+            <span class="btn-text" id="toggle-edit-label">Edit</span>
           </button>
-          <button class="btn-action editor-tab-btn vim-toggle" id="btn-toggle-vim" title="Activar modo Vim" aria-label="Activar modo Vim" aria-pressed="false">
+          <button class="btn-action editor-tab-btn vim-toggle" id="btn-toggle-vim" title="Enable Vim mode" aria-label="Enable Vim mode" aria-pressed="false">
             <img src="assets/vim-logo.svg" alt="" aria-hidden="true">
             <span id="vim-toggle-label">Vim</span>
           </button>
-          <button class="btn-action btn-run" id="btn-run-code" title="Compilar y ejecutar en vivo (Ctrl+Enter)">
+          <button class="btn-action btn-run" id="btn-run-code" title="Run &amp; trace (Ctrl+Enter)">
             <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:11px;height:11px;">
               <polygon points="5 3 19 12 5 21 5 3"></polygon>
             </svg>
-            <span class="btn-text">Ejecutar</span>
+            <span class="btn-text">Run</span>
           </button>
-          <span id="line-indicator">Ln 10</span>
+          <span id="line-indicator">Ln 1</span>
         </div>
       </div>
       <div class="editor-content-area">
@@ -2002,6 +2288,22 @@
 
   </div>
 
+  <!-- KEYBOARD SHORTCUTS MODAL -->
+  <div class="modal-backdrop" id="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title" id="shortcuts-title">Keyboard Shortcuts</span>
+        <button class="btn-action" id="btn-close-shortcuts" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="shortcut-list" id="shortcuts-list"></div>
+    </div>
+  </div>
+
   <script>
     /* ==========================================================================
        LÍNEAS EXACTAS DE CÓDIGO
@@ -2016,7 +2318,7 @@
     // [REGION: JS_I18N]
     const I18N = {
       es: {
-        page_title: "MemoryVisualizer · Trazador de Memoria Física (C/C++ x86_64)",
+        page_title: "PtrScope — Visualizador Interactivo de Punteros, Stack y Heap en C/C++",
         btn_first_title: "Reiniciar ejecución (R)",
         btn_prev_title: "Paso anterior (←)",
         btn_next_title: "Paso siguiente (→ / Espacio)",
@@ -2073,10 +2375,23 @@
         diagnostic_warning: "aviso",
         diagnostic_note: "nota",
         network_error_message: "No se pudo conectar con el servidor local.",
-        success_compiled: (lang) => `✓ Compilación exitosa con ${lang}.`,
+        success_compiled: (lang, engine) => `✓ Trazado completado (${lang}${engine === "browser" ? " · Motor navegador" : " · GCC/GDB"}).`,
         success_steps: (count) => `✓ ${count} pasos de ejecución capturados.`,
         success_addresses: (count) => `✓ ${count} direcciones mapeadas a la notación didáctica.`,
         success_tip: "Listo para recorrer la ejecución paso a paso.",
+        preset_blank: "En blanco (código libre)",
+        preset_title: "Cargar ejemplo",
+        play_title: "Reproducir / Pausar (P)",
+        shortcuts_title: "Atajos de teclado",
+        shortcuts: [
+          ["→ / Espacio", "Paso siguiente"],
+          ["←", "Paso anterior"],
+          ["P", "Reproducir / pausar"],
+          ["R", "Reiniciar al paso 0"],
+          ["Ctrl + Enter", "Ejecutar y trazar"],
+          ["?", "Mostrar / ocultar atajos"],
+          ["Esc", "Cerrar diálogo"]
+        ],
         tag_active_title: "Línea en ejecución",
         tag_caller_title: (line) => `Llamador: Línea ${line} (Click para enfocar)`,
         chain_caller_title: (line) => `Ir a llamador (Ln ${line})`,
@@ -2098,7 +2413,7 @@
         leak_alias: "(0 referencias vivas)"
       },
       en: {
-        page_title: "MemoryVisualizer · Physical Memory Tracer (C/C++ x86_64)",
+        page_title: "PtrScope — Interactive C/C++ Pointer, Stack & Heap Memory Visualizer",
         btn_first_title: "Restart execution (R)",
         btn_prev_title: "Previous step (←)",
         btn_next_title: "Next step (→ / Space)",
@@ -2155,10 +2470,23 @@
         diagnostic_warning: "warning",
         diagnostic_note: "note",
         network_error_message: "Could not connect to the local server.",
-        success_compiled: (lang) => `✓ Compilation succeeded with ${lang}.`,
+        success_compiled: (lang, engine) => `✓ Trace complete (${lang}${engine === "browser" ? " · Browser engine" : " · GCC/GDB"}).`,
         success_steps: (count) => `✓ Captured ${count} execution steps.`,
         success_addresses: (count) => `✓ Mapped ${count} addresses to the learning notation.`,
         success_tip: "Ready to step through the execution.",
+        preset_blank: "Blank (custom code)",
+        preset_title: "Load example",
+        play_title: "Play / Pause (P)",
+        shortcuts_title: "Keyboard Shortcuts",
+        shortcuts: [
+          ["→ / Space", "Next step"],
+          ["←", "Previous step"],
+          ["P", "Play / pause"],
+          ["R", "Restart to step 0"],
+          ["Ctrl + Enter", "Run & trace"],
+          ["?", "Toggle shortcuts"],
+          ["Esc", "Close dialog"]
+        ],
         tag_active_title: "Executing line",
         tag_caller_title: (line) => `Caller: Line ${line} (Click to focus)`,
         chain_caller_title: (line) => `Go to caller (Ln ${line})`,
@@ -2667,7 +2995,12 @@
       const stepPosition = Math.max(0, navigableSteps.indexOf(idx));
 
       document.getElementById("step-cur").textContent = stepPosition;
-      document.getElementById("step-tot").textContent = navigableSteps.length - 1;
+      document.getElementById("step-tot").textContent = Math.max(0, navigableSteps.length - 1);
+      const scrubber = document.getElementById("step-scrubber");
+      if (scrubber) {
+        scrubber.max = String(Math.max(0, navigableSteps.length - 1));
+        scrubber.value = String(stepPosition);
+      }
       document.getElementById("line-indicator").textContent = activeCodeLine > 0 ? `Ln ${activeCodeLine}` : `Ln ${s.line}`;
 
       document.getElementById("btn-prev").disabled = (stepPosition === 0);
@@ -2676,14 +3009,15 @@
       // Breadcrumb dinámico e interactivo
       const chainEl = document.getElementById("call-chain");
       if (chainEl) {
+        const activeFrame = s.stack && s.stack.length ? s.stack[s.stack.length - 1].frame : "main()";
         if (s.callSite) {
           chainEl.innerHTML = `
             <span class="chain-caller" title="${dict.chain_caller_title(s.callSite)}" onclick="jumpToLine(${s.callSite})">main():${s.callSite}</span>
             <span class="chain-arrow">↳</span>
-            <span class="chain-callee" title="${dict.chain_callee_title(s.line)}" onclick="jumpToLine(${s.line})">Push()</span>
+            <span class="chain-callee" title="${dict.chain_callee_title(s.line)}" onclick="jumpToLine(${s.line})">${escapeHtml(activeFrame)}</span>
           `;
         } else {
-          chainEl.innerHTML = `<span class="chain-callee" onclick="jumpToLine(${s.line})">main()</span>`;
+          chainEl.innerHTML = `<span class="chain-callee" onclick="jumpToLine(${s.line})">${escapeHtml(activeFrame)}</span>`;
         }
       }
 
@@ -3235,9 +3569,84 @@
     });
 
 
+    let playTimer = null;
+
+    function stopPlayback() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      const btnPlay = document.getElementById("btn-play");
+      const icon = document.getElementById("play-icon");
+      if (btnPlay) {
+        btnPlay.classList.remove("is-playing");
+        btnPlay.setAttribute("aria-pressed", "false");
+      }
+      if (icon) icon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+    }
+
+    function togglePlayback() {
+      if (playTimer) {
+        stopPlayback();
+        return;
+      }
+      const navigable = getNavigableStepIndices();
+      if (navigable.indexOf(currentStep) >= navigable.length - 1) {
+        stepTo(navigable[0] || 0);
+      }
+      const speedSel = document.getElementById("play-speed-select");
+      const intervalMs = Number(speedSel ? speedSel.value : 900) || 900;
+      const btnPlay = document.getElementById("btn-play");
+      const icon = document.getElementById("play-icon");
+      if (btnPlay) {
+        btnPlay.classList.add("is-playing");
+        btnPlay.setAttribute("aria-pressed", "true");
+      }
+      if (icon) icon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
+      playTimer = setInterval(() => {
+        const nav = getNavigableStepIndices();
+        const pos = nav.indexOf(currentStep);
+        if (pos < nav.length - 1) {
+          stepForward();
+        } else {
+          stopPlayback();
+        }
+      }, intervalMs);
+    }
+
+    document.getElementById("btn-play").addEventListener("click", togglePlayback);
+
+    document.getElementById("play-speed-select").addEventListener("change", () => {
+      if (playTimer) {
+        stopPlayback();
+        togglePlayback();
+      }
+    });
+
+    document.getElementById("step-scrubber").addEventListener("input", (e) => {
+      stopPlayback();
+      const nav = getNavigableStepIndices();
+      const pos = Math.max(0, Math.min(nav.length - 1, Number(e.target.value) || 0));
+      stepTo(nav[pos]);
+    });
+
     document.getElementById("btn-first").addEventListener("click", () => {
+      stopPlayback();
       stepTo(0);
     });
+
+    const shortcutsModal = document.getElementById("shortcuts-modal");
+    function setShortcutsOpen(open) {
+      if (!shortcutsModal) return;
+      shortcutsModal.hidden = !open;
+    }
+    document.getElementById("btn-shortcuts").addEventListener("click", () => setShortcutsOpen(shortcutsModal.hidden));
+    document.getElementById("btn-close-shortcuts").addEventListener("click", () => setShortcutsOpen(false));
+    if (shortcutsModal) {
+      shortcutsModal.addEventListener("click", (e) => {
+        if (e.target === shortcutsModal) setShortcutsOpen(false);
+      });
+    }
 
     document.getElementById("btn-easy-mode").addEventListener("click", () => {
       easyMode = !easyMode;
@@ -3248,14 +3657,29 @@
     });
 
     window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        setShortcutsOpen(false);
+        closeLangMenu();
+        closeThemeMenu();
+        return;
+      }
       if (e.target instanceof Element && e.target.closest("input, textarea, select, button, [contenteditable='true']")) return;
       if (e.key === "ArrowRight" || e.key === " ") {
         e.preventDefault();
+        stopPlayback();
         stepForward();
       } else if (e.key === "ArrowLeft") {
+        stopPlayback();
         stepBackward();
       } else if (e.key === "r" || e.key === "R") {
+        stopPlayback();
         stepTo(0);
+      } else if (e.key === "p" || e.key === "P") {
+        e.preventDefault();
+        togglePlayback();
+      } else if (e.key === "?") {
+        e.preventDefault();
+        setShortcutsOpen(shortcutsModal.hidden);
       }
     });
 
@@ -3312,7 +3736,17 @@
         }
       }
 
-      document.getElementById("btn-skip-functions").hidden = true;
+      document.getElementById("btn-skip-functions").hidden = FOLDABLE_FUNCTIONS.length === 0;
+
+      const btnPlay = document.getElementById("btn-play");
+      if (btnPlay) btnPlay.setAttribute("title", dict.play_title);
+      const shortcutsTitle = document.getElementById("shortcuts-title");
+      if (shortcutsTitle) shortcutsTitle.textContent = dict.shortcuts_title;
+      const shortcutsList = document.getElementById("shortcuts-list");
+      if (shortcutsList && Array.isArray(dict.shortcuts)) {
+        shortcutsList.innerHTML = dict.shortcuts.map(([k, v]) => `<kbd>${escapeHtml(k)}</kbd><span>${escapeHtml(v)}</span>`).join("");
+      }
+      populatePresetSelect();
 
       const themeSelect = document.getElementById("theme-select");
       if (themeSelect) {
@@ -3377,9 +3811,9 @@
 
     function getStoredLang() {
       try {
-        return localStorage.getItem("memvis_lang") || sessionStorage.getItem("memvis_lang") || "es";
+        return localStorage.getItem("memvis_lang") || sessionStorage.getItem("memvis_lang") || "en";
       } catch (e) {
-        return "es";
+        return "en";
       }
     }
 
@@ -3585,7 +4019,7 @@
         </div>`;
       } else if (terminalView.type === "success") {
         output.innerHTML = `<div class="terminal-msg exec-success">
-          <div class="success-line">${dict.success_compiled(escapeHtml((terminalView.lang || "C/C++").toUpperCase()))}</div>
+          <div class="success-line">${dict.success_compiled(escapeHtml((terminalView.lang || "C/C++").toUpperCase()), terminalView.engine)}</div>
           <div class="success-line">${dict.success_steps(terminalView.steps)}</div>
           <div class="success-line">${dict.success_addresses(terminalView.addresses)}</div>
           <div class="success-tip">${dict.success_tip}</div>
@@ -3605,6 +4039,7 @@
     }
 
     function setVimMode(enabled) {
+      if (!codeMirrorEditor) return;
       const dict = I18N[currentLang] || I18N.es;
       vimEnabled = enabled;
       codeMirrorEditor.setOption("keyMap", enabled ? "vim" : "default");
@@ -3724,7 +4159,82 @@
         : `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true" style="width:11px;height:11px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg><span class="btn-text">${dict.run_label}</span>`;
     }
 
+    function applyTraceResult(code, data, switchToTrace = true) {
+      setStatusBadge("success", "status_success");
+      terminalView = {
+        type: "success",
+        engine: data.engine || "gcc",
+        lang: data.lang,
+        steps: data.steps.length,
+        addresses: Object.keys(data.addrMap || {}).length
+      };
+      renderTerminalMessage();
+
+      CODE_LINES = code.split('\n');
+      EXECUTION_STEPS = data.steps;
+      if (data.addrMap) {
+        Object.assign(ADDR_MAP, data.addrMap);
+      }
+      FOLDABLE_FUNCTIONS = [];
+      currentStep = 0;
+      skipFunctionSteps = false;
+      expandedFunctions.clear();
+      document.querySelector(".stepper-hub").hidden = false;
+      if (switchToTrace) setEditorMode("trace");
+      applyStaticTranslations();
+      renderStep(0);
+    }
+
+    function populatePresetSelect() {
+      const sel = document.getElementById("preset-select");
+      if (!sel || !window.PtrScopePresets) return;
+      const dict = I18N[currentLang] || I18N.en;
+      const currentVal = sel.value || "singly-leak";
+      sel.title = dict.preset_title;
+      const opts = window.PtrScopePresets.PRESETS.map((p) => {
+        const label = `${p.badge} · ${p.title[currentLang] || p.title.en}`;
+        return `<option value="${p.id}">${escapeHtml(label)}</option>`;
+      });
+      opts.push(`<option value="__blank__">${escapeHtml(dict.preset_blank)}</option>`);
+      sel.innerHTML = opts.join("");
+      sel.value = currentVal;
+    }
+
+    function loadPreset(presetId, switchToTrace = true) {
+      stopPlayback();
+      const textarea = document.getElementById("code-editor-input");
+      const langSelect = document.getElementById("code-lang-select");
+      if (presetId === "__blank__") {
+        if (codeMirrorEditor) codeMirrorEditor.setValue("");
+        if (textarea) textarea.value = "";
+        CODE_LINES = [];
+        EXECUTION_STEPS = [{ line: 0, stack: [], heap: [], arrows: [] }];
+        currentStep = 0;
+        document.querySelector(".stepper-hub").hidden = true;
+        renderStep(0);
+        setEditorMode("edit");
+        return;
+      }
+      const preset = window.PtrScopePresets?.getById(presetId);
+      if (!preset) return;
+      if (codeMirrorEditor) {
+        codeMirrorEditor.setValue(preset.code);
+        codeMirrorEditor.setOption("mode", preset.lang === "cpp" ? "text/x-c++src" : "text/x-csrc");
+      }
+      if (textarea) textarea.value = preset.code;
+      if (langSelect) langSelect.value = preset.lang;
+      if (window.PtrScopeBrowserTracer) {
+        const trace = window.PtrScopeBrowserTracer.trace(preset.code, preset.lang);
+        if (trace.success) {
+          applyTraceResult(preset.code, trace, switchToTrace);
+          return;
+        }
+      }
+      setEditorMode("edit");
+    }
+
     async function executeCode() {
+      stopPlayback();
       if (codeMirrorEditor) codeMirrorEditor.save();
       const textarea = document.getElementById("code-editor-input");
       const code = codeMirrorEditor ? codeMirrorEditor.getValue() : (textarea ? textarea.value : "");
@@ -3751,16 +4261,37 @@
         }
       }
 
-      // PASO 2: Envío al Servidor Runner Sandbox (g++/gcc + gdb)
+      // PASO 2: Intentar backend GCC/GDB (/api/trace o URL remota configurada)
       setRunButtonState(true);
       setStatusBadge("running", "status_running");
 
+      let backendBase = "";
       try {
-        const resp = await fetch("/api/trace", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code, lang })
-        });
+        backendBase = (localStorage.getItem("ptrscope_api_url") || "").replace(/\/+$/, "");
+      } catch (e) {}
+      const traceUrl = backendBase ? `${backendBase}/api/trace` : "/api/trace";
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        let resp;
+        try {
+          resp = await fetch(traceUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code, lang }),
+            signal: controller.signal
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+
+        // Si el hosting estático (Vercel) responde 404/405 o HTML, usar el motor de navegador
+        const contentType = resp.headers.get("content-type") || "";
+        if (resp.status === 404 || resp.status === 405 || !contentType.includes("application/json")) {
+          throw new Error("STATIC_HOST_FALLBACK");
+        }
+
         const data = await resp.json();
 
         if (!resp.ok || !data.success) {
@@ -3780,29 +4311,22 @@
           return;
         }
 
-        // PASO 3: Éxito — Integrar pasos y re-renderizar en el visualizador
-        setStatusBadge("success", "status_success");
-        terminalView = { type: "success", lang: data.lang, steps: data.steps.length, addresses: Object.keys(data.addrMap || {}).length };
-        renderTerminalMessage();
-
-        // Switch to trace visualizer mode
-        setEditorMode("trace");
-
-        // Actualizar código en memoria y traza física
-        CODE_LINES = code.split('\n');
-        EXECUTION_STEPS = data.steps;
-        if (data.addrMap) {
-          Object.assign(ADDR_MAP, data.addrMap);
-        }
-        FOLDABLE_FUNCTIONS = [];
-        currentStep = 0;
-        skipFunctionSteps = false;
-        expandedFunctions.clear();
-        document.querySelector(".stepper-hub").hidden = false;
-        applyStaticTranslations();
-        renderStep(0);
+        applyTraceResult(code, Object.assign({}, data, { engine: "gcc" }), true);
 
       } catch (err) {
+        // Fallback automático al intérprete pedagógico en el navegador
+        if (window.PtrScopeBrowserTracer) {
+          const localRes = window.PtrScopeBrowserTracer.trace(code, lang);
+          if (localRes.success) {
+            applyTraceResult(code, localRes, true);
+            return;
+          }
+          openTerminal();
+          setStatusBadge("error", "status_compile_error");
+          terminalView = { type: "compile-error", lang: localRes.lang || lang, diagnostics: localRes.diagnostics || [] };
+          renderTerminalMessage();
+          return;
+        }
         openTerminal();
         setStatusBadge("error", "status_network_error");
         terminalView = { type: "network-error" };
@@ -3811,6 +4335,10 @@
         setRunButtonState(false);
       }
     }
+
+    document.getElementById("preset-select").addEventListener("change", (e) => {
+      loadPreset(e.target.value, true);
+    });
 
     document.getElementById("btn-toggle-edit").addEventListener("click", () => {
       setEditorMode(editorCurrentMode === "trace" ? "edit" : "trace");
@@ -3877,19 +4405,14 @@
     setTheme(getStoredTheme());
     setAddrMode(getStoredAddrMode());
 
-    // Empezar con el editor y el visualizador vacíos.
+    // 2. Inicializar CodeMirror y cargar preset por defecto al instante
     initCodeEditor();
-    CODE_LINES = [];
-    EXECUTION_STEPS = [{ line: 0, stack: [], heap: [], arrows: [] }];
-    currentStep = 0;
-    document.querySelector(".stepper-hub").hidden = true;
-    renderStep(0);
-    setEditorMode("edit");
-    renderEditor();
+    populatePresetSelect();
+    loadPreset("singly-leak", true);
 
-    // 3. Limpiar cualquier parámetro residual de la URL de navegaciones anteriores
+    // 3. Limpiar parámetros residuales (conservando ?api= si aplica)
     try {
-      if (window.location.search) {
+      if (window.location.search && !new URLSearchParams(window.location.search).get("api")) {
         window.history.replaceState({}, document.title, window.location.pathname);
       }
     } catch (e) {}
