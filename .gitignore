@@ -21,3 +21,11 @@ output/
 .env.*
 .DS_Store
 *.log
+
+# Local index, environments, build artifacts, and AI Studio
+CODE_INDEX.md
+code_index.json
+.venv/
+build/
+dist/
+.aistudio/

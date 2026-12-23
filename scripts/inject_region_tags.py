@@ -9,7 +9,7 @@ from pathlib import Path
 
 TARGETS = [
     Path("/home/chris/Projects/MemoryVisualizer/index.html"),
-    Path("/home/chris/Projects/MemoryVisualizer/mockups/interactive-demo.html")
+    Path("/home/chris/Projects/MemoryVisualizer/docs/mockups/interactive-demo.html")
 ]
 
 TAGS = [

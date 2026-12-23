@@ -98,7 +98,7 @@ Understanding pointers (`*p`, `**headRef`), heap lifetimes (`malloc`/`free`, `ne
 ## Quickstart
 
 ### 1. Use Online (Instant)
-Open **[c-memory-visualizer.vercel.app](https://c-memory-visualizer-six.vercel.app/)** — no install required.
+Open **[c-memory-visualizer-six.vercel.app](https://c-memory-visualizer-six.vercel.app)** — no install required.
 
 ### 2. Run Locally with Full GCC/G++ & GDB Backend
 Requires Linux with `python3`, `gcc`, `g++`, `gdb`, and `bubblewrap`:
